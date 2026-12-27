@@ -16,7 +16,14 @@
   setInterval(checkEnd,30000);
 })();
 </script>
-
+<style>
+#axisViews:not([hidden]){position:absolute;bottom:78px;left:calc(var(--pp) + 52px);display:flex;z-index:4;background:white;border:1px solid #c5dadc;border-radius:10px;padding:3px}
+#axisViews button{font-size:13px;color:#284855;padding:9px 13px;border-radius:7px;border:0;cursor:pointer;background:white;font-weight:600}
+#axisViews button[aria-pressed=true]{color:#fff;background:#00796b}
+@media(max-width:1110px){#axisViews button{font-size:12px;padding:8px}}
+@media(max-width:810px){#axisViews:not([hidden]){left:9px;bottom:28px}#axisViews:not([hidden])~#mapKey{display:none}#axisViews button{padding:8px 9px}}
+@media(max-width:370px){#axisViews button{padding:8px 6px;font-size:11px}}
+</style>
 <style>
 *{box-sizing:border-box}body{--ink:#102f39;--muted:#586e77;--accent:#1057b3;--soft:#e8f2ff;--line:#d6e0e1;--route:#1057b3;margin:0;background:#fff;color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 body[data-w=sun]{--accent:#91500f;--soft:#fff1d3;--route:#a05009}body[data-w=cloud]{--accent:#445176;--soft:#eeeffb;--route:#515d8a}
@@ -905,7 +912,7 @@ body[data-gallery=yes] #planner #shortActions{display:none}
 </div><div class="status" id="status" role="status"></div>
 <div id="gpsNote" class="tracknote" hidden></div>
 <div id="layers" class="sceneTools" hidden><button id="rainToggle" hidden></button><label><input type="checkbox" id="allPlaces"><span id="labelsTitle"></span></label><label><input type="checkbox" id="surveyToggle" checked><span id="surveyText"></span></label><button id="gpsToggle" hidden aria-hidden="true"></button><button id="rot" aria-label="Orbit">↻</button><button id="roof"></button><label><input type="checkbox" id="pan" checked><span id="panText"></span></label><label hidden><input type="checkbox" id="focus" checked><span id="focusText"></span></label></div>
-<button id="levelSwitch" hidden></button><div id="mapKey" hidden></div><button id="groundStep" hidden></button><div id="signMap" hidden></div><div class="hint" id="gesture"></div><div class="dock">
+<div id="axisViews" hidden></div><button id="levelSwitch" hidden></button><div id="mapKey" hidden></div><button id="groundStep" hidden></button><div id="signMap" hidden></div><div class="hint" id="gesture"></div><div class="dock">
  <button id="play" aria-label="Play route">▶</button>
  <button id="instruction"><span id="turnIcon"></span><span class="nextLeg"><strong id="stepNow"></strong><span id="stepAfter"></span></span></button>
  <button id="follow" aria-pressed="false"></button>
@@ -1313,52 +1320,167 @@ function init3(){
   walls(p,height)
  }
  for(let [k,p]of layers.Buildings){
-  if(p[0][0][0]>830)continue
+  if(p[0][0][0]>830||p[0][0][1]<300)continue
   let h=p[0][0][1]>300?9:21;shade(p[0],h)
   make(p,h,k==='glass'?'#9eafa9':'#c8b59f',.45,scene,'#564437')
   walls(p[0],h,true)
  }
  let board=new t.BufferGeometry;board.setAttribute('position',new t.Float32BufferAttribute(detail,3))
  const fine=new t.LineSegments(board,new t.LineBasicMaterial({color:'#594436',transparent:true,opacity:.47}));scene.add(fine)
- make(layers.Lower[0][1],8,'#eed7b6',.5)
- const box=(x,y,z,a,b,c,color)=>{let m=add(new t.BoxGeometry(a,b,c),mat(color));m.position.set(x,y,z);return m}
- for(let [n,p]of layers.Towers){
-  make(p,88,n==='Round'?'#e3a33b':'#c05436',10,scene,'#5b3826')
-  for(let j=28;j<=98;j+=6)make(p,.8,n==='Round'?'#fff0b4':'#f0a27b',j,scene,null)
-  let ring=p[0],cx=n==='Round'?409:514
-  make([ring.map(([x,z])=>[cx+(x-cx)*.83,176+(z-176)*.83])],.6,n==='Round'?'#eab44d':'#b64731',99,scene,'#82532f')
+ // Compact, refitted sections in map coordinates. Keep the two wings when cutting away the central canopy.
+ const sections=[[269.98,37.88,30.99,27.57,30.94,38.16,35.1,35.43],[268.91,35.8,30.27,27.47,29.93,36.24,32.92,33.67],[266.9,34.33,29.81,27.43,29.28,34.7,31.21,31.98],[264.33,33.0,29.39,27.42,28.73,33.16,29.72,30.35],[262.95,31.78,28.98,27.42,28.33,31.98,28.32,29.09],[260.25,30.68,28.63,27.44,27.97,30.69,27.04,27.64],[259.01,29.72,28.3,27.54,27.75,29.78,25.93,26.64],[256.93,28.98,28.04,27.53,27.61,28.97,25.05,25.63],[255.97,28.43,27.74,27.44,27.45,28.44,24.42,24.99],[254.08,28.06,27.49,27.34,27.32,28.01,24.0,24.3],[252.28,27.88,27.35,27.3,27.28,27.79,23.78,23.8],[251.41,27.89,27.4,27.45,27.44,27.82,23.74,23.6],[249.75,28.1,27.73,27.86,27.85,28.05,23.87,23.51],[248.2,28.52,28.4,28.76,28.61,28.55,24.16,23.69],[246.78,29.19,29.46,29.93,29.74,29.38,24.64,24.18],[246.12,30.1,30.85,31.48,31.18,30.51,25.33,24.89],[244.87,31.2,32.49,33.29,32.86,31.88,26.18,25.85],[243.71,32.45,34.3,35.24,34.68,33.38,27.18,26.94],[242.64,33.81,36.18,37.25,36.57,34.93,28.28,28.15],[242.13,35.22,38.04,39.22,38.4,36.39,29.48,29.38],[241.14,36.76,39.93,41.19,40.27,37.88,30.84,30.74],[240.23,38.55,42.0,43.34,42.32,39.52,32.45,32.33],[239.39,40.48,44.18,45.56,44.45,41.22,34.23,34.05],[239.0,42.42,46.36,47.76,46.53,42.85,36.02,35.79],[238.27,44.26,48.4,49.79,48.51,44.43,37.72,37.42],[237.62,45.86,50.2,51.72,50.24,45.82,39.17,38.83],[237.33,47.13,51.7,53.17,51.65,46.9,40.3,39.96],[236.79,48.21,53.01,54.57,52.91,47.88,41.19,40.86],[236.3,49.13,54.18,55.81,54.03,48.73,41.92,41.62],[235.89,49.88,55.15,56.85,54.97,49.42,42.48,42.23],[235.72,50.43,55.89,57.66,55.67,49.9,42.87,42.67],[235.47,50.78,56.36,58.18,56.13,50.25,43.11,42.95],[235.37,50.9,56.52,58.35,56.29,50.36,43.18,43.03],[235.47,50.78,56.36,58.17,56.13,50.25,43.11,42.94],[235.72,50.43,55.89,57.66,55.67,49.91,42.87,42.67],[235.89,49.88,55.15,56.85,54.97,49.42,42.48,42.23],[236.3,49.13,54.18,55.81,54.03,48.73,41.92,41.62],[236.79,48.21,53.01,54.57,52.91,47.88,41.19,40.86],[237.33,47.13,51.7,53.2,51.65,46.9,40.3,39.95],[237.62,45.86,50.21,51.01,50.24,45.82,39.17,38.83],[238.27,44.26,48.4,49.8,48.51,44.43,37.72,37.42],[239.0,42.42,46.35,47.76,46.53,42.85,36.03,35.78],[239.39,40.48,44.18,45.56,44.45,41.22,34.23,34.05],[240.23,38.55,42.1,43.34,42.43,39.52,32.45,32.33],[241.14,36.76,39.78,41.19,39.02,37.73,30.84,30.74],[242.13,35.22,37.79,39.22,36.73,36.18,29.48,29.37],[242.64,33.81,36.28,37.25,36.61,34.93,28.29,28.15],[243.71,32.45,34.3,35.24,34.68,33.38,27.18,26.94],[244.87,31.2,32.49,33.29,32.86,31.88,26.19,25.84],[246.12,30.1,30.85,31.48,31.18,30.51,25.45,24.88],[246.78,29.19,29.46,29.93,29.75,29.38,24.78,24.18],[248.2,28.52,28.4,28.76,28.61,28.55,24.26,23.67],[249.75,28.1,27.73,27.86,27.86,28.05,23.95,23.46],[251.41,27.89,27.4,27.45,27.44,27.82,23.8,23.52],[252.28,27.88,27.35,27.3,27.28,27.79,23.82,23.77],[254.08,28.06,27.49,27.34,27.32,28.01,24.02,24.25],[255.97,28.43,27.74,27.44,27.45,28.44,24.42,24.91],[256.93,28.98,28.04,27.53,27.61,28.97,25.03,25.62],[259.01,29.72,28.3,27.54,27.75,29.78,25.88,26.61],[260.25,30.68,28.63,27.44,27.97,30.69,26.98,27.65],[262.95,31.78,28.99,27.42,28.33,31.98,28.25,29.05],[264.33,33.0,29.39,27.42,28.73,33.16,29.65,30.35],[266.9,34.33,29.81,27.43,29.28,34.7,31.18,31.97],[268.91,35.8,30.27,27.47,29.93,36.24,32.91,33.67],[269.98,37.88,30.99,27.57,30.94,38.16,35.09,35.43]]
+ const DECK=5.85, glass='#659ca9',pale='#e1ede9',coal='#456878'
+ const buffers=new Map, wires=new Map
+ const batch=(collection,color)=>{if(!collection.has(color))collection.set(color,[]);return collection.get(color)}
+ const face=(a,b,c,d,buf)=>buf.push(...a,...b,...c,...a,...c,...d)
+ const pen=(a,b,color=coal)=>batch(wires,color).push(...a,...b)
+ const slab=(x,y,z,w,h,l,c)=>{
+  const b=batch(buffers,c),v=[]
+  for(const dy of [0,h])for(const [dx,dz] of [[0,0],[0,l],[w,l],[w,0]])v.push([x+dx,y+dy,z+dz])
+  for(let i=0;i<4;i++){const j=(i+1)%4;face(v[i],v[j],v[j+4],v[i+4],b)}
+  face(v[4],v[5],v[6],v[7],b);face(v[3],v[2],v[1],v[0],b)
  }
- box(462,8,174,30,2,131,'#fff0d7');box(463,8,278,48,2,41,'#cbbea4');box(460,8,72,29,2,80,'#dac89f')
- for(let j=0;j<9;j++)box(463,.5+j*.9,307-j*1.15,48,1,1.6,'#dfccb1')
- for(let x of [442,484])box(x,4,264,2.6,8,2.6,'#968377')
- // Diagrammatic stair flights, aligned with mapped endpoints; risers not surveyed.
- for(const foot of [381,460]){
-  const [x,z]=N[420], [u,v]=N[foot]
-  const length=dist(N[420],N[foot]),steps=30
-  for(let i=0;i<steps;i++){
-   const f=(i+.5)/steps,h=9-8.6*f
-   const m=box(x+(u-x)*f,h-.45,z+(v-z)*f,length/steps+.04,.9,5.5,i%2?'#dbcfb6':'#ede4d2')
-   m.rotation.y=-Math.atan2(v-z,u-x)
+ const geo=arr=>{let g=new t.BufferGeometry;g.setAttribute('position',new t.Float32BufferAttribute(arr,3));return g}
+ const shell=(buf,color,group=scene)=>{const g=geo(buf);g.computeVertexNormals();return add(g,mat(color),group)}
+ function strokes(buf,col,alpha,group=scene){
+  group.add(new t.LineSegments(geo(buf),new t.LineBasicMaterial({color:col,transparent:true,opacity:alpha})))
+ }
+ function grid(x,z,X,Z,base,top,step=3,color=pale){
+  const n=Math.ceil(Math.hypot(X-x,Z-z)/step),p=(i,h)=>[x+(X-x)*i/n,h,z+(Z-z)*i/n]
+  for(let i=0;i<=n;i++)pen(p(i,base),p(i,top),color)
+  for(let j=base;j<top;j+=3.2)pen(p(0,j),p(n,j),color)
+ }
+ // Inset courts below the four openings in the long roof.
+ const holes=[[248,269,148,224],[303,324,148,214],[600,621,148,214],[655,676,148,224]]
+ const loop=([l,r,u,v])=>[[l,u],[l,v],[r,v],[r,u],[l,u]]
+ for(let side=0;side<2;side++){
+  const P=[[223,121],[359,121],[359,238],[223,260],[223,121]].map(([x,z])=>[side?924-x:x,z])
+  const rings=[P,...holes.slice(side*2,side*2+2).map(loop)]
+  shade(P,17)
+  make(rings,16.7,'#82a8af',.42,scene,'#50727a');make(rings,.75,'#dae2dc',17.12,scene,null)
+  for(let r of rings)for(let j=1;j<r.length;j++)grid(...r[j-1],...r[j],1,17,4)
+  for(let u of [236,286,341])for(let z of [134,165,196,227]){
+   const x=side?924-u:u
+   for(let f of [-1,1]){
+    pen([x,17.9,z],[x+f*6,22.3,z+4],'#2c5966')
+    pen([x,17.9,z],[x+f*6,22.3,z-4],'#2c5966')
+   }
   }
  }
+ // Podium, north landing, open axis, two pavilions and the upper bridge.
+ slab(375,.35,126,174,4.74,137.9,'#8aa5a3')
+ slab(374.7,5.09,126,174.1,.76,138.1,'#eadfca')
+ slab(429.6,5.09,104,64.4,.76,22,'#e3dac5')
+ slab(447,5.09,33,27,.76,71,'#e3dac5')
+ slab(439.3,5.09,264.1,48,.76,32.64,'#e3dac5')
+ for(let x of [440,485])slab(x,.22,265,1.9,4.87,3.2,'#94a49e')
+ for(let x=378;x<548;x+=4)pen([x,5.89,127],[x,5.89,264],'#b8b7a7')
+ for(let z=128;z<264;z+=4)pen([375,5.89,z],[548,5.89,z],'#c7bfad')
+ for(let x of [379.8,489.7]){
+  slab(x,DECK,135,54,12.25,75,glass)
+  slab(x-.4,18.1,134.6,54.8,.94,75.8,'#dce7e4')
+  grid(x,210.05,x+54,210.05,6,18.1,2.4)
+  grid(x,134.95,x+54,134.95,6,18.1,2.4)
+  for(const k of [x-.05,x+54.05])grid(k,135,k,210,6,18.1,3)
+  for(let i=0;i<=6;i++)slab(x+i*8.95,5.85,210,.4,12.25,.72,pale)
+ }
+ for(let [x,round] of [[406.9,true],[516.6,false]]){
+  let z=168,base=19.04,top=68.5,rad=round?21.15:18.7,n=round?64:4
+  const ring=(r,h)=>Array.from({length:n+1},(_,i)=>round?[x+r*Math.cos(i*TAU/n),h,z+r*Math.sin(i*TAU/n)]:[x+[-1,-1,1,1,-1][i]*r,h,z+[-1,1,1,-1,-1][i]*(r+4.45)])
+  function drum(r,y,Y,col){
+   const a=ring(r,y),b=ring(r,Y),buf=batch(buffers,col)
+   for(let i=0;i<n;i++){face(a[i],a[i+1],b[i+1],b[i],buf);if(Y>=top)buf.push(x,Y,z,...b[i],...b[i+1])}
+  }
+  drum(rad,base,top,round?'#e6ac39':'#c24932')
+  for(let h=21;h<top;h+=4.4)drum(rad+.24,h,h+.47,round?'#ffe49b':'#f09b77')
+  drum(rad+.1,top,top+.58,round?'#f6c869':'#d46043')
+  drum(rad-1.5,top+.58,top+.78,round?'#d29a35':'#aa3a29')
+  if(!round)for(let u=-17;u<=17;u+=3.4)pen([x+u,19,z+23.2],[x+u,68.4,z+23.2],'#792e23')
+ }
+ // Step flights are schematic. Endpoints follow the mapped stairs.
+ function railing(a,b){
+  const n=Math.ceil(Math.hypot(b[0]-a[0],b[2]-a[2])/3)
+  const p=(i,h)=>a.map((q,j)=>q+(b[j]-q)*i/n+(j===1?h:0))
+  pen(p(0,1.12),p(n,1.12));pen(p(0,.54),p(n,.54))
+  for(let i=0;i<=n;i++)pen(p(i,0),p(i,1.12))
+ }
+ for(let x of [439.5,487])railing([x,DECK,264.1],[x,DECK,296.74])
+ for(let x of [447.2,473.8])railing([x,DECK,33],[x,DECK,96.4])
+ for(let [x,X] of [[375,439],[487.4,548.7]])railing([x,DECK,264],[X,DECK,264])
+ for(let foot of [381,460,430]){
+  const south=foot===430,[x,z]=N[south?429:420],[X,Z]=N[foot],sgn=Math.sign(X-x)
+  const width=south?48:7.4,cols=south?[-23.65,-12,12,23.65]:[-3.5,3.5]
+  const p=(u,offset,y)=>[x+(X-x)*u+(south?offset:0),y,z+(Z-z)*u+(south?0:offset)]
+  const flight=(a,b,h,H,count)=>{
+   for(let i=0;i<count;i++){
+    const u=a+(b-a)*i/count,v=a+(b-a)*(i+1)/count,y=h+(H-h)*i/count
+    let [cx,,cz]=p((u+v)/2,0,y),size=(south?Z-z:Math.abs(X-x))*(v-u)
+    slab(cx-(south?width:size)/2,y-.78,cz-(south?size:width)/2,south?width:size+.025,.78,south?size+.024:width,i%2?'#ebdfca':'#dacdb8')
+    pen(p(v,-width/2,y+.04),p(v,width/2,y+.04),'#938670')
+   }
+   for(let k of cols)railing(p(a,k,h),p(b,k,H))
+  }
+  const mid=3.06
+  if(!south)flight(0,.32,DECK,DECK,1)
+  flight(south?0:.32,south?.46:.6,DECK,mid,16)
+  flight(south?.46:.6,south?.54:.72,mid,mid,1)
+  flight(south?.54:.72,1,mid,.25,16)
+  if(!south)for(let u of [.19,.65]){let [a,,b]=p(u,0,0);slab(a-.85,.18,b-2,1.7,(u>.5?mid:DECK)-.96,4,'#91a5a0')}
+ }
+ for(const [color,buf]of buffers)shell(buf,color)
+ for(const [color,buf]of wires)strokes(buf,color,.64)
  roofGroup=new t.Group;scene.add(roofGroup)
- const rr=layers.Roof[0][1],surf=[],rim=[],rods=[]
- const facet=(x,z,off=0)=>[x,arc(x)+off,z]
- for(let ring of D.roofTri)for(let [x,z]of ring)surf.push(...facet(x,z,4))
- for(let ring of rr){
-  for(let j=1;j<ring.length;j++){let a=ring[j-1],b=ring[j],N=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4)
-   let last=a
-   for(let k=1;k<=N;k++){let p=[a[0]+(b[0]-a[0])*k/N,a[1]+(b[1]-a[1])*k/N]
-    let l=facet(...last),u=facet(...last,4),m=facet(...p),v=facet(...p,4)
-    rim.push(...l,...u,...m,...m,...u,...v);rods.push(...l,...m,...u,...v);last=p}
-  }
+ const skin=(x,z,base=false)=>{
+  const f=Math.min(63.9999,Math.max(0,(x-215.1)/493.8*64)),i=Math.floor(f)
+  const c=sections[i].map((q,j)=>q+(sections[i+1][j]-q)*(f-i))
+  if(z===280)z=c[0]
+  const u=(z-113)/(c[0]-113),k=Math.max(0,Math.min(3,Math.floor(u*4))),s=u*4-k
+  return [x,base?Math.min(c[6]*(1-u)+c[7]*u,c[1+k]*(1-s)+c[2+k]*s-2.8):c[1+k]*(1-s)+c[2+k]*s,z]
  }
- function surface(arr,col){let g=new t.BufferGeometry;g.setAttribute('position',new t.Float32BufferAttribute(arr,3));g.computeVertexNormals();return add(g,mat(col),roofGroup)}
- surface(surf,'#a6bac0');surface(rim,'#81705a')
- function lines(arr,col,alpha){let g=new t.BufferGeometry;g.setAttribute('position',new t.Float32BufferAttribute(arr,3));roofGroup.add(new t.LineSegments(g,new t.LineBasicMaterial({color:col,transparent:true,opacity:alpha})))}
- lines(rods,'#493b2e',.86)
- let rulings=[];for(let r of D.seams)rulings.push(...facet(...r[0],4.1),...facet(...r.at(-1),4.1))
- lines(rulings,'#594937',.24)
+ const bays=[...holes,[384.2,429.6,145,191],[496.7,536.5,143,193],[459.5,465.6,113,280]]
+ const ticks=(u,v,step,idx)=>[...new Set([u,v,...bays.flatMap(q=>q.slice(idx,idx+2)),375,549,...Array.from({length:Math.floor((v-u)/step)},(_,j)=>u+j*step)])].filter(x=>x>=u&&x<=v).sort((a,b)=>a-b)
+ const xx=ticks(215.1,708.9,4,0),zz=ticks(113,226,6,2).concat([232,280])
+ const pane=()=>({cap:[],band:[],seam:[],base:[]}),panes=[pane(),pane()]
+ const gap=(x,z)=>bays.some(([a,b,c,d])=>a<x&&x<b&&c<z&&z<d)
+ for(let i=1;i<xx.length;i++)for(let j=1;j<zz.length;j++){
+  let x=xx[i-1],X=xx[i],z=zz[j-1],Z=zz[j],cx=(x+X)/2,cz=(z+Z)/2
+  if(gap(cx,cz))continue
+  const buf=panes[+(cx>=375&&cx<=549)],points=[[x,z],[x,Z],[X,Z],[X,z]],P=points.map(q=>skin(...q)),B=points.map(q=>skin(...q,true))
+  face(...P,buf.cap);face(...B.slice().reverse(),buf.base)
+  for(let k=0;k<4;k++){
+   const m=(k+1)%4,px=[x,cx,X,cx][k],pz=[cz,Z,cz,z][k]
+   if(px===215.1||px===708.9||pz===113||pz===280||px===375||px===549||gap(px+Math.sign(px-cx)*.01,pz+Math.sign(pz-cz)*.01)){
+    face(P[m],P[k],B[k],B[m],buf.band);buf.seam.push(...P[k],...P[m],...B[k],...B[m])
+   }
+  }
+  if(Math.abs((x-215.1)%4)<.001)buf.seam.push(...P[0],...P[1])
+ }
+ for(let i=0;i<64;i++){
+  const point=(idx,outer)=>{
+   const a=idx*TAU/64,c=Math.cos(a),s=Math.sin(a),m=Math.max(Math.abs(c),Math.abs(s))
+   return skin(406.9+c*(outer?22.7/m:21.6),168+s*(outer?23/m:21.6))
+  }
+  const p=point(i,false),q=point(i+1,false)
+  face(p,q,point(i+1,true),point(i,true),panes[1].cap);panes[1].seam.push(...p,...q)
+ }
+ for(let i=0;i<2;i++){
+  let group=roofGroup
+  if(i){group=new t.Group;group.name='centerSpan';roofGroup.add(group)}
+  const {cap,band,seam,base}=panes[i]
+  const top=shell(cap,'#518eb9',group);if(i)top.material=roofGroup.children[0].material
+  shell(band,'#446579',group);shell(base,'#69818b',group)
+  strokes(seam,'#244d63',.33,group)
+ }
+ // Narrow central strip recorded in the separate roof insert component.
+ const strip=[],bars=[]
+ for(let j=0;j<38;j++){
+  const z=113+j*122.35/38,Z=113+(j+1)*122.35/38
+  const a=skin(459.5,z),b=skin(465.6,z)
+  face(a,skin(459.5,Z),skin(465.6,Z),b,strip)
+  bars.push(...a,...b)
+ }
+ const centerBay=roofGroup.getObjectByName('centerSpan')
+ shell(strip,'#b8dce7',centerBay);strokes(bars,'#346783',.73,centerBay)
  const treeArt=treePaint=[]
  for(let k=0;k<4;k++){
   const c=document.createElement('canvas');c.width=128;c.height=180;let g=c.getContext('2d')
@@ -1376,12 +1498,63 @@ function init3(){
 
 }
 try{init3()}catch(e){console.warn(e);webgl=false;is3=false;tilt=A=0;groundImg=baseTexture(true);stage.insertBefore(groundImg,map);groundImg.id='flat'}
-const project=([x,z],y=0)=>{let co=Math.cos(A),si=Math.sin(A),a=x-focusX,b=z-focusY;return [W/2+(co*a-si*b)/unit,H/2+((si*a+co*b)*Math.cos(tilt)-y*Math.sin(tilt))/unit]}
+const project=([x,z],y=0)=>{if(y===10&&z>=30&&z<=300&&x>368&&x<550)y=6.4;let co=Math.cos(A),si=Math.sin(A),a=x-focusX,b=z-focusY;return [W/2+(co*a-si*b)/unit,H/2+((si*a+co*b)*Math.cos(tilt)-y*Math.sin(tilt))/unit]}
 const lifeFront=$('lifeFront'),humanSpace=[]
 let lifeZoom=false
+let detailView=''
+function updateLens(){
+ const menu=$('axisViews')
+ const show=page==='plan'&&!indoor&&!suspended()&&current.roof>0
+ menu.hidden=!show
+ if(!show)return
+ const views=[['all','全程','Trip'],['roof','建筑','Roof'],['south','南阶','Steps'],['axis','中轴','Axis'],['north','北梯','NE stair']]
+ const html=views.map(([k,cn,eng])=>'<button type="button" data-lens="'+k+'" aria-pressed="'+(k===(detailView||'all'))+'">'+T(cn,eng)+'</button>').join('')
+ if(menu.innerHTML!==html)menu.innerHTML=html
+}
+function axisLens(k){
+ if(k==='all'){seePass=!!current.roof;roofOn=true;view(true);plannerUI();return}
+ const [x,z,span,height,rotation,angle]={
+  roof:[462,165,540,335,-.15,.94],axis:[462,181,255,244,.055,.475],
+  south:[463,287,86,69,.34,1.06],north:[490,98,109,83,Math.PI-.42,.96]
+ }[k]
+ const wide=W-side(),phone=W<=810
+ detailView=k;roofOn=true;is3=webgl;seePass=k!=='roof'
+ A=is3?rotation:0;tilt=is3?angle:0
+ const s=Math.max(span/Math.max(170,wide-32),height/Math.max(100,H-(phone?156:185)))
+ zoom=Math.min(32,planUnit()/s)
+ const dx=side()/2*planUnit()/zoom,dz=(phone?5:12)*planUnit()/zoom/Math.cos(tilt)
+ focusX=x-dx*Math.cos(A)+dz*Math.sin(A);focusY=z+dx*Math.sin(A)+dz*Math.cos(A)
+ render();view()
+ if(phone)stage.scrollIntoView({block:'nearest'})
+}
+$('axisViews').onclick=e=>{let k=e.target.closest('[data-lens]')?.dataset.lens;if(k)axisLens(k)}
+function axisNotes(){
+ if(!detailView||page!=='plan'||indoor||suspended()||!current.roof)return ''
+ let out=''
+ const badge=(p,h,text,color='#164556',dy=0)=>{
+   const [x,y]=project(p,h),width=text.length*(en?6.2:12)+18
+   if(x-width/2<side()+4||x+width/2>W-4||y+dy<45||y+dy>H-40)return
+   out+='<g transform="translate('+x+','+(y+dy)+')"><rect x="'+(-width/2)+'" y="-11" width="'+width+'" height="22" rx="4" stroke="'+color+'" fill="white"/>'+label(0,4,text,color,11)+'</g>'
+ }
+ if(detailView==='axis'||detailView==='roof'){
+  badge([407,168],42,T('金塔','Gold Tower'),'#865106',-13)
+  badge([517,168],42,T('红塔','Red Tower'),'#9a3926',-13)
+  if(detailView==='axis'&&current.path.includes(N[425]))badge([422,188],7,T('2F 中轴','2F Axis'),'#007763')
+ }
+ if(detailView==='south'){
+  badge([444,278],6,T('2F 连桥','2F Bridge'),'#007763')
+  badge([481,316],.5,T('市民广场','Square'))
+ }
+ if(detailView==='north'){
+  badge([461,115],6,T('2F 平台','2F Deck'),'#007763')
+  if(!current.partial&&site!=='footNE'&&origin!=='footNE')badge([508,84],1,T('东梯下方','Landing'))
+ }
+ return '<g pointer-events="none">'+out+'</g>'
+}
+
 function view(reset=false){
  W=map.clientWidth;H=map.clientHeight
- if(reset){lifeZoom=false;follow=false;$('follow').setAttribute('aria-pressed','false');focusX=471;focusY=54;zoom=1;A=0;tilt=is3?.67:0;fitRoute()}
+ if(reset){detailView='';lifeZoom=false;follow=false;$('follow').setAttribute('aria-pressed','false');focusX=471;focusY=54;zoom=1;A=0;tilt=is3?(current?.path.includes(N[420])&&current.roof>0?.42:.67):0;fitRoute()}
  map.setAttribute('viewBox','0 0 '+W+' '+H);season();rainLayer()
  unit=Math.max((W<600?1070:1245)/W,(is3?(W<600?1300:1080):1515)/H)/zoom
  if(webgl){
@@ -1393,6 +1566,7 @@ function view(reset=false){
  }else{groundImg.style.cssText='position:absolute;left:'+(W/2-(focusX+510)/unit)+'px;top:'+(H/2-(focusY+900)/unit)+'px;width:'+2048/unit+'px;height:'+1792/unit+'px'}
  if(W<600&&zoom===1){};let n=unit>2.1?200:unit>1.3?100:unit<.48?25:50;put('units',n+' m');$('bar').style.width=n/unit/1.0045+'px'
  document.querySelector('.north').style.transform='rotate('+Math.atan2(Math.sin(A),Math.cos(A)*Math.cos(tilt))+'rad)'
+ updateLens()
  drawUI()
 }
 function label(x,y,v,color='#36515c',size=12){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'" font-weight="600" stroke="white" stroke-width="3.5" paint-order="stroke">'+v+'</text>'}
@@ -1449,7 +1623,7 @@ function drawUI(){
  let r=current,color=theme(),q='',isLite=$('focus').checked
  const altRoute=page==='plan'&&!indoor&&!r.partial&&!options[2]?.partial?options[2]:null,drawPath=rr=>rr.path.map((p,i)=>project(p,rr.types[i]==='deck'||rr.types[i-1]==='deck'?10:1))
  const pts=drawPath(r)
- if(!suspended()&&!isLite)q=locationFill()
+ if(!suspended()&&!isLite&&!detailView)q=locationFill()
  put('base',q)
  routeScreen=pts
  color='#1466e8'
@@ -1465,7 +1639,7 @@ function drawUI(){
   const sign=x-side()>(W-side())*.45?-1:1
   d+=dot(x,y,6.4,'white','#5b6d77',2.4)+line([[x+6*sign,y],[x+21*sign,y]],'#687e86',1.6)+label(x+40*sign,y+4,T('原定','Plan A'),'#5c6c72',11)
  }
- put('routes',suspended()||page==='entry'||indoor?'':d)
+ put('routes',suspended()||page==='entry'||indoor||detailView==='roof'?'':d)
  lifeFront.setAttribute('viewBox','0 0 '+W+' '+H)
  used=[]
  if(W>810)for(let y=0;y<$('planner').offsetHeight+50;y+=20)used.push([side()/2,y,side()])
@@ -1479,9 +1653,9 @@ function drawUI(){
  }
  guideParts='';pointTargets=''
  const pick=(live?.night||live?.storm)?null:focusPlace()
- let mm=indoor?undergroundMarkers():pinLabels(pts)+(page==='entry'?'':fieldMarkers()),active={sun:['wood','east','west','axis','pass1','pass2'],rain:['gate','east','west','axis','pass1','pass2'],cloud:['open','kite','library','hall','wood']}[w]
- if(!indoor&&page!=='entry'&&r.partial&&!suspended())mm+=breakArt(pts,r)
- if(!isLite)for(let k of [...new Set([...ranking(),...active])])if(k!==site&&k!==pick&&(!isLite||ranking().includes(k)))mm+=marker(k,false)
+ let mm=detailView==='roof'?'':indoor?undergroundMarkers():pinLabels(pts)+(page==='entry'||detailView?'':fieldMarkers()),active={sun:['wood','east','west','axis','pass1','pass2'],rain:['gate','east','west','axis','pass1','pass2'],cloud:['open','kite','library','hall','wood']}[w]
+ if(!indoor&&page!=='entry'&&r.partial&&!suspended()&&!['roof','south'].includes(detailView))mm+=breakArt(pts,r)
+ if(!isLite&&!detailView)for(let k of [...new Set([...ranking(),...active])])if(k!==site&&k!==pick&&(!isLite||ranking().includes(k)))mm+=marker(k,false)
  if(!isLite)for(let k of ['metro','cp','ft15','gx','a','ft16','f','cpe','cpb'])if(k!==origin&&(W>680||zoom>1.45||['metro','cp','ft15','gx'].includes(k)))mm+=marker(k,true)
  if(!lifeZoom&&!isLite&&zoom>1.45)for(let k of ids)if(k!==site&&!active.includes(k)&&!ranking().includes(k))mm+=marker(k,false)
  put('leaders',suspended()?'':guideParts);put('markers',suspended()?'':mm+pointTargets.replaceAll('data-pin=', 'data-lifepin=').replaceAll('data-exit=', 'data-lifeexit='))
@@ -1504,7 +1678,7 @@ function drawUI(){
    }
   }
  }
- put('labels',names)
+ put('labels',(detailView?'':names)+axisNotes())
  let tr=''
  put('trace',tr);cursor()
 }
@@ -1545,7 +1719,7 @@ function swapRoute(){if(!options[2])return;detour=!detour;current=detour?options
 map.onkeydown=e=>{if(e.target.closest('.poi')&&['Enter',' '].includes(e.key)){e.preventDefault();map.onclick(e)}}
 lifeFront.onclick=map.onclick;lifeFront.onkeydown=map.onkeydown;lifeFront.onwheel=e=>map.onwheel(e)
 function zoomBy(q){
- let old=unit;zoom=Math.max(.47,Math.min(5.5,zoom*q))
+ let old=unit;zoom=Math.max(.47,Math.min(32,zoom*q))
  const off=side()*.5*(old-planUnit()/zoom)
  focusX+=off*Math.cos(A);focusY-=off*Math.sin(A)
  view()
@@ -1560,7 +1734,7 @@ map.oncontextmenu=e=>e.preventDefault()
 const pinch=()=>{let [p,q]=[...pointer.values()];return Math.hypot(p[0]-q[0],p[1]-q[1])}
 map.onpointerdown=e=>{if(e.target.closest('.poi,.altPick,[data-trip]'))return;follow=false;$('follow').setAttribute('aria-pressed','false');pointer.set(e.pointerId,[e.clientX,e.clientY]);map.setPointerCapture(e.pointerId);gesture={x:e.clientX,y:e.clientY,a:A,b:tilt,mode:e.shiftKey||e.button===2||!is3||$('pan').checked,u:focusX,v:focusY,f:zoom,p: pointer.size===2?pinch():0}}
 map.onpointermove=e=>{if(!pointer.has(e.pointerId)||!gesture)return;pointer.set(e.pointerId,[e.clientX,e.clientY]);let g=gesture,x=e.clientX-g.x,y=e.clientY-g.y
- if(pointer.size===2){zoom=Math.min(4.5,Math.max(.7,g.f*pinch()/Math.max(g.p,1)))}
+ if(pointer.size===2){zoom=Math.min(32,Math.max(.47,g.f*pinch()/Math.max(g.p,1)))}
  else if(g.mode){focusX=Math.max(50,Math.min(950,g.u-unit*(x*Math.cos(A)+y*Math.sin(A)/Math.cos(tilt))));focusY=Math.max(-665,Math.min(620,g.v-unit*(-x*Math.sin(A)+y*Math.cos(A)/Math.cos(tilt))))}
  else{A=g.a+x*.006;tilt=Math.max(.12,Math.min(1.19,g.b-y*.005))}view()}
 map.onpointerup=map.onpointercancel=e=>{pointer.delete(e.pointerId);gesture=null}
@@ -1608,7 +1782,7 @@ $('resume').onclick=()=>{let target=returnTo;choose(target.site);act=target.act;
 $('end').onchange=e=>choose(e.target.value)
 $('start').onchange=e=>go(e.target.value)
 function notes(){
- modal(T('地图说明','Map guide'),T('<p>选择天气和活动，系统会从候选场地和 9 个地铁口中匹配路线。橙衣小人是模拟位置，蓝线和白色箭头指向前进方向，红色图钉标示场地。此图不读取设备定位。</p><h3>查看路线</h3><p>点播放模拟步行，点方向栏可按步骤查看路线。分段距离和转向由地图步道推算，不代表现场核实。途中切换天气会从模拟位置重新推荐。点图钉查看场地和观察记录。拖动平移，图层中可关闭平移以旋转视角。点北针恢复北朝上。</p><h3>推荐依据</h3><p>雨天优先考虑接驳资料较完整的出口。近连桥处曾有飘雨和积水，演示选路时按 1.35 倍考虑这段，不改变实际显示长度。雨天把大屋盖视为部分遮挡，选路时按全长计入。仅穿廊和地下段按 32% 路长计入。晴天再计入屋盖与林地。彩条表示已知路线的估计路长，不代表不淋雨概率。人数未测，拥挤仅作本次模拟。阴天按路长计算。未核实接驳缺口按两倍直线距离计入排序，不计入路线长度。以上权重为课程演示假设。夜间或强降水预警时暂停推荐。</p><h3>现场依据</h3><p>P1–P8 为小组单次雨天调研记录，点位仅供示意。两侧均可同层到达，末段走法为示意。屋盖、树影、雨丝为示意。公开地图未覆盖所有步道、开放时间及无障碍条件。仅供课堂讨论。</p>','<p>Pick weather and an activity to compare places and nine metro exits. The orange walker shows a simulated location. Follow the blue route and white arrows towards the red pin. No device location is used.</p><h3>Preview</h3><p>Play or scrub the route. Tap the direction panel to jump to a step. Distances and turns are inferred from mapped paths. Weather changes replan from the simulated position. Tap a pin for place details and field notes. Drag to pan. Disable pan in Layers to rotate.</p><h3>Route selection</h3><p>Rain prioritises better documented approaches. In rain the main roof counts at full cost except for the bridge approach, weighted at 1.35 in the demo due to observed puddles. Only passages and tunnels count at 32% cost. Sun adds roof and woodland. Bars show estimated lengths on mapped paths. Crowding is a what-if scenario only. Cloud uses distance. Unverified gaps count twice for ranking only. These are study assumptions.</p><p>P1–P8 mark approximate locations from one rainy field visit. Both terraces can be reached on the same level. Final segments are approximate. The weather, trees and shade are illustrative. For course discussion only.</p>')+'<p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a>　<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>')
+ modal(T('地图说明','Map guide'),T('<p>选择天气和活动，系统会从候选场地和 9 个地铁口中匹配路线。橙衣小人是模拟位置，蓝线和白色箭头指向前进方向，红色图钉标示场地。此图不读取设备定位。</p><h3>市民中心三维示意</h3><p>屋盖按课程模型的横断面拟合，双塔与平台按模型比例简化。楼梯位置参考地图，级数、扶手和平台细节为示意。模型不代表实际开放情况。</p><h3>查看路线</h3><p>点播放模拟步行，点方向栏可按步骤查看路线。分段距离和转向由地图步道推算，不代表现场核实。途中切换天气会从模拟位置重新推荐。点图钉查看场地和观察记录。拖动平移，图层中可关闭平移以旋转视角。点北针恢复北朝上。</p><h3>推荐依据</h3><p>雨天优先考虑接驳资料较完整的出口。近连桥处曾有飘雨和积水，演示选路时按 1.35 倍考虑这段，不改变实际显示长度。雨天把大屋盖视为部分遮挡，选路时按全长计入。仅穿廊和地下段按 32% 路长计入。晴天再计入屋盖与林地。彩条表示已知路线的估计路长，不代表不淋雨概率。人数未测，拥挤仅作本次模拟。阴天按路长计算。未核实接驳缺口按两倍直线距离计入排序，不计入路线长度。以上权重为课程演示假设。夜间或强降水预警时暂停推荐。</p><h3>现场依据</h3><p>P1–P8 为小组单次雨天调研记录，点位仅供示意。两侧均可同层到达，末段走法为示意。屋盖、树影、雨丝为示意。公开地图未覆盖所有步道、开放时间及无障碍条件。仅供课堂讨论。</p>','<p>Pick weather and an activity to compare places and nine metro exits. The orange walker shows a simulated location. Follow the blue route and white arrows towards the red pin. No device location is used.</p><h3>Preview</h3><p>Play or scrub the route. Tap the direction panel to jump to a step. Distances and turns are inferred from mapped paths. Weather changes replan from the simulated position. Tap a pin for place details and field notes. Drag to pan. Disable pan in Layers to rotate.</p><h3>3D Civic Center</h3><p>Roof sections, towers and terraces are simplified from the course model. Stairs follow mapped endpoints. Treads, railings and paving are illustrative. Check access on site.</p><h3>Route selection</h3><p>Rain prioritises better documented approaches. In rain the main roof counts at full cost except for the bridge approach, weighted at 1.35 in the demo due to observed puddles. Only passages and tunnels count at 32% cost. Sun adds roof and woodland. Bars show estimated lengths on mapped paths. Crowding is a what-if scenario only. Cloud uses distance. Unverified gaps count twice for ranking only. These are study assumptions.</p><p>P1–P8 mark approximate locations from one rainy field visit. Both terraces can be reached on the same level. Final segments are approximate. The weather, trees and shade are illustrative. For course discussion only.</p>')+'<p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a>　<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>')
 }
 
 $('source').onclick=$('info').onclick=notes
@@ -1633,7 +1807,7 @@ async function refreshWeather(){
 }
 function modal(head,html){put('title',head);put('body',html);if(!$('modal').open)$('modal').showModal()}
 $('close').onclick=()=>$('modal').close()
-window.onresize=()=>{view(!follow);if(follow)followFrame()}
+window.onresize=()=>{if(detailView&&page==='plan'){const v=detailView;view();axisLens(v);return}view(!follow);if(follow)followFrame()}
 // Representative stops on existing paths, not a claim about the position of an individual.
 const metroKeys=['metro','a','f','ft15','ft16','gx','cp','cpe','cpb']
 const terrace=k=>k==='east'||k==='west'
@@ -1938,8 +2112,8 @@ function fitRoute(here=null){
 }
 function pinLabels(pts){
  const phone=W-side()<610,size=phone?11:13
- const [dx,dy]=project(D.places[site],['east','west','axis','bookDeck'].includes(site)?10:1)
- const [ox,oy]=anchor===null?project(D.orig[origin],terrace(origin)?10:1):pts[0]
+ const [dx,dy]=project(D.places[site],['east','west','axis','bookDeck','north'].includes(site)?10:1)
+ const [ox,oy]=anchor===null?project(D.orig[origin],['east','west','axis','north','bookDeck'].includes(origin)?10:1):pts[0]
  const result=[]
  const paintPin=(dest,x,y,title)=>{
   if(x<0||x>W||y<0||y>H)return
@@ -2024,7 +2198,14 @@ function routeLegs(r){
 const unitsLeft=m=>Math.max(1,Math.round(m))+' m'
 function describe(g,m=g.len){
  const direction=headings()[g.dir]
- if(g.edge.k==='roof')return T('从两塔间向'+direction+'穿行','Through towers · '+direction)+' · '+unitsLeft(m)
+ if(g.edge.k==='roof'){
+  const toNorth=g.dir===6
+  return (toNorth?T('穿过双塔向北','North between towers'):T('穿过双塔向南','South between towers'))+' · '+unitsLeft(m)
+ }
+ if(g.edge.a===791&&g.edge.b===421)return T('出屋盖到北平台','To north landing')+' · '+unitsLeft(m)
+ if(g.edge.a===420&&g.edge.b===421)return T('从平台进入中轴','Enter the axis')+' · '+unitsLeft(m)
+ if(g.edge.a===460&&g.edge.b===461)return T('东梯下方短步道','NE landing path')+' · '+unitsLeft(m)
+ if(g.edge.a===461&&g.edge.b===460)return T('走向东梯','To the NE stairs')+' · '+unitsLeft(m)
  if(g.edge.a===420&&g.edge.b===460)return T('从北侧东梯下楼','Descend NE stairs')+' · '+unitsLeft(m)
  if(g.edge.a===460&&g.edge.b===420)return T('从北侧东梯上二楼','Climb NE stairs')+' · '+unitsLeft(m)
  if(g.edge.a===490&&g.edge.b===488)return T('按信号过福中路','Cross Fuzhong Rd at signal')+' · '+unitsLeft(m)
@@ -2050,7 +2231,7 @@ function endWords(){
  return terrace(site)?(w==='rain'?((site==='east'?T('红塔侧','Red Tower'):T('金塔侧','Gold Tower'))+T(' · 当时较干',' · Drier on visit')):L(S[site].long)):L(S[site].n)
 }
 function updateGuide(i){ const e=current.edges[i+1]&&current.lens[i+1]<=current.m*progress+.0001?current.edges[i+1]:current.edges[i];
- if(!routeScreen.length||suspended()){put('here','');return}
+ if(!routeScreen.length||suspended()||detailView==='roof'){put('here','');return}
  const r=current,done=r.m*progress
  if(cachedRoute!==r){cachedRoute=r;legs=routeLegs(r)}
  let g=0
@@ -2076,7 +2257,10 @@ function updateGuide(i){ const e=current.edges[i+1]&&current.lens[i+1]<=current.
  put('stepNow',(floor?'<span class="floorTag">'+floor+'</span>':'')+text)
  const next=arrived?'':nextText(now,legs[g+1])
  put('stepAfter',arrived?endWords():legs[g+1]?T('然后'+next,'Then '+next.charAt(0).toLowerCase()+next.slice(1)):next)
- if(!arrived&&stepUp(e))put('stepAfter',T('桥下为街道层过街处','Street crossing below the bridge'))
+ if(!arrived&&e?.k==='roof'&&!bridgeWet(e)&&now.dir===6)put('stepAfter',T('左侧金塔，右侧红塔，保持二层。','Gold Tower left, Red Tower right. Stay on 2F.'))
+ else if(!arrived&&e?.k==='roof'&&!bridgeWet(e)&&now.dir===2)put('stepAfter',T('左侧红塔，右侧金塔，保持二层。','Red Tower left, Gold Tower right. Stay on 2F.'))
+ else if(!arrived&&e?.a===420&&e.b===460)put('stepAfter',T('楼梯为示意，梯下连接待核。','Stairs schematic. Check the landing link.'))
+ else if(!arrived&&stepUp(e))put('stepAfter',T('桥下为街道层过街处','Street crossing below the bridge'))
  else if(!arrived&&w==='rain'&&bridgeWet(e))put('stepAfter',T('连桥与中轴交界曾有飘雨和积水','Wind-blown rain and puddles near bridge'))
  else if(!arrived&&w==='rain'&&e?.k==='terrace')put('stepAfter',e.b===426?T('中轴近桥处曾积水','Puddles observed by bridge'):T('塔侧当日较干，留出通行空间','Drier on visit. Leave room for walkers.'))
  else if(!arrived&&e?.t==='tunnel'&&current.via.includes('jintian'))put('stepAfter',T('金田路地道西端直通广场侧步道','West end joins the square path'))
@@ -2357,10 +2541,14 @@ function breakArt(ps,r){
  const mx=(x+u)/2,my=(y+v)/2
  const info=T('接驳待核','Check link')
  const badge=(tx,ty,t,c)=>'<g transform="translate('+tx+','+ty+')"><rect x="-37" y="-11" width="74" height="22" rx="4" stroke="'+c+'" fill="white"/>'+label(0,4,t,c,11)+'</g>'
+ if(detailView==='axis'){
+  const dir=mx+114<W-8?1:-1
+  return '<g pointer-events="none">'+dot(x,y,4,'white','#aa4e07',2)+dot(u,v,4,'white','#aa4e07',2)+line([[mx,my],[mx+dir*32,my+7]],'#af5409',1.6,'stroke-dasharray="2 3"')+badge(mx+dir*69,my+7,info,'#994509')+'</g>'
+ }
  const dir=mx+102<W-12?1:-1
  let d=dot(x,y,5,'white','#aa4e07',2)+dot(u,v,5,'white','#aa4e07',2)
  d+=line([[mx,my],[mx+dir*24,my+13]],'#af5409',1.6,'stroke-dasharray="2 3"')+badge(mx+dir*61,my+13,info,'#994509')
- if(r.axis){
+ if(r.axis&&!detailView){
   const [ax,ay]=project(N[425],10)
   if(ax>side()+108&&ay>90&&ay<H-105)d+=line([[ax,ay],[ax-24,ay]],'#087969',1.5)+badge(ax-61,ay,T('2F · 中轴','2F · Axis'),'#087969')
  }
@@ -2512,6 +2700,8 @@ function extras(k,n,cn,us,note){
  const a=[cn,us]
  D.end[k]=n;D.places[k]=N[n];S[k]=spot(a,check,'walk',note,rainNote,check,check);allStops.push(k)
 }
+extras('footS',430,'市民广场南阶下方','Civic Square · south steps',['从广场上台阶，沿二层连桥到双塔之间。','Take the steps to the 2F bridge between the towers.'])
+extras('footNE',461,'市民中心北侧东梯下方','Civic Center · NE landing',['楼梯位置参考地图，梯下至福中路接驳待核。','Mapped stair. The onward sidewalk to Fuzhong Rd is unverified.'])
 extras('jtEast',730,'金田路地道东端','Jintian Rd east portal',['地道西端直通市民广场侧步道。','The west end connects directly to the square path.'])
 extras('snSouth',636,'深南大道地道南端','Shennan Blvd south portal',['过街后可走楼梯，另有直梯或坡道，位置待核。','Steps available. A lift or ramp was reported, exact location unknown.'])
 extras('bookNE',457,'深圳书城北穿廊东口','Book City north passage east',['书城北侧建筑穿廊，开放时间待核实。','Mapped building passage. Check opening hours.'])
@@ -2526,7 +2716,7 @@ for(const k of allStops){
 
 const groups=[
  [['地铁出入口','Metro exits'],metroKeys],
- [['市民中心 · 广场','Civic Center & square'],['east','west','axis','gate','north','open','square','grove','wood','outerWalk']],
+ [['市民中心 · 广场','Civic Center & square'],['east','west','axis','gate','north','footS','footNE','open','square','grove','wood','outerWalk']],
  [['地下过街','Underpasses'],['jtEast','snSouth']],
  [['书城 · 建筑穿廊','Book City & passages'],['pass1','bookSE','pass2','bookNE','bookSide','bookEast','bookDeck']],
  [['文化区 · 公园','Culture & parks'],['library','hall','museumSide','park','kite','southPark','parkEast','northGarden']]
@@ -2615,6 +2805,7 @@ function routePlan(){
  }
  const direct=trips.filter(r=>!r.partial).sort((l,r)=>l.m-r.m)[0]
  current=trips[0];options=[direct,current,trips[1]||null];alt=1
+ if(current.roof>0)seePass=true
  if(!splitRoute&&hallEligible()){
    const post=getTrips(xfer()?b:D.end.gate,b,w)[0]
    const indirect={...post,sign:true}
@@ -2633,7 +2824,7 @@ function routePlan(){
 function useTrip(index){
  const next=trips[index];if(!next)return
  cancelAnimationFrame(ticker);playing=false;progress=0;tripIndex=index;current=next
- surfaceOnly=false;indoor=!!next.sign;seePass=!!next.partial;signStep=0;signOnly=false
+ surfaceOnly=false;indoor=!!next.sign;seePass=!!(next.partial||next.roof);signStep=0;signOnly=false
  options[2]=trips.find(r=>r!==current&&!r.sign)||null
  document.body.dataset.sign=indoor?'yes':'no'
  follow=false;render();view(true)
@@ -2666,6 +2857,7 @@ function setWeather(k){
  if(keep&&trips.some(r=>r.sign&&!r.gallery)&&!suspended()&&!(w==='rain'&&galleryOD()))useTrip(trips.findIndex(r=>r.sign&&!r.gallery))
 }
 function selectDemo(k){
+ if(k==='model'){selectDemo('spine');axisLens('axis');return}
  if(k==='interior'){k='gallery'}
  const [o,s,kind,wx]=scenes[k]
  ++serial;pending=false;failed=false;live=null
@@ -2676,6 +2868,8 @@ function selectDemo(k){
  if(k==='shower'){pinned=false;manual=false;setPage('walk');render();view(true);simulateShower()}
 }
 const scenes={
+ stairway:['footS','footNE','walk','rain'],
+ model:['ft15','museumSide','walk','rain'],
  spine:['ft15','museumSide','walk','rain'],
  gallery:['ft15','axis','walk','rain'],
  transfer:['ft15','metro','walk','rain'],from15:['ft15','gate','walk','rain'],fromB:['metro','gate','walk','rain'],
@@ -2684,6 +2878,8 @@ const scenes={
  shower:['ft15','open','dance','cloud']
 }
 const presetData={
+ stairway:[['南阶 → 双塔之间 → 北侧东梯','South steps → twin towers → NE stairs'],['仅看穿行段 · 到梯下结束','Follow 2F to the foot of the NE stairs']],
+ model:[['市民中心 · 近看二层','Civic Center · 2F close-up'],['建筑 / 南阶 / 中轴 / 北梯 · 楼梯为示意','Roof, stairs and axis · stairs schematic']],
  spine:[['福田站 15 号口 → 规划馆西侧','Futian 15 → Museum west'],['穿两塔中轴 · 北侧东梯下方接驳待核','Via central axis · landing link unverified']],
  transfer:[['福田站 15 号口 → 市民中心站','Futian 15 → Civic Center Station'],['站间步行 · 沿停车场通廊换乘','Station transfer via the parking passage']],
  from15:[['福田站 15 号口 → 市民中心 B 区','Futian 15 → Block B'],['经市民广场停车场人行通道 · 节点示意','Parking passage · sign sequence']],
@@ -2698,7 +2894,7 @@ const presetData={
  bookSouth:[['深圳书城 · 南侧穿廊','Book City · south passage'],['南穿廊到图书馆 · 未实走','South hall to library · mapped only']]
 }
 function explore(under){
- const blocks=under?[[T('市民广场 · 地下到达','Civic Square · below ground'),['from15','fromB','transfer']],[T('过街地道 · 按底图显示','Mapped underpasses'),['crossing','jintian','shennan']]]:[[T('二层通路与书城穿廊','Upper deck and Book City'),['spine','interior','center','terraces','books','bookSouth']]]
+ const blocks=under?[[T('市民广场 · 地下到达','Civic Square · below ground'),['from15','fromB','transfer']],[T('过街地道 · 按底图显示','Mapped underpasses'),['crossing','jintian','shennan']]]:[[T('二层通路与书城穿廊','Upper deck and Book City'),['model','stairway','spine','interior','center','terraces','books','bookSouth']]]
  modal(under?T('地下通道','Underground routes'):T('穿过建筑','Through buildings'),blocks.map(([h,keys])=>'<div class="routeHeading">'+h+'</div>'+keys.map(k=>'<button class="exploreBtn" data-demo="'+k+'"><span><b>'+L(presetData[k][0])+'</b><small>'+L(presetData[k][1])+'</small></span>'+ni('right')+'</button>').join('')).join(''))
  document.querySelectorAll('[data-demo]').forEach(el=>el.onclick=()=>{guideResume=false;$('modal').close();selectDemo(el.dataset.demo)})
 }
@@ -2707,7 +2903,8 @@ const wayLabels={
 }
 const distinctId=r=>r.via.find(k=>k!=='roof'||r.roof>100)
 function tripLabel(r,i){
- if(r.partial)return r.axis?T('穿越中轴','Via axis'):T('北侧东梯','NE stairs')
+ if(r.roof>0&&!r.partial&&r.path.includes(N[425])&&r.path.includes(N[420]))return T('二层中轴','2F axis')
+ if(r.partial)return r.axis?T('二层穿行','Via 2F'):T('北侧东梯','NE stairs')
  if(trips.some(t=>t.partial)&&i===1)return r.pass?T('书城穿廊','Book City'):T('外围步道','Perimeter')
  if(r.gallery)return T('室内穿行','Indoor')
  if(!r.sign&&trips.some(q=>q.gallery))return T('广场步道','Via square')
@@ -2725,7 +2922,8 @@ function tripLabel(r,i){
  return T('备选路线','Alternative')
 }
 function tip(r){
- if(r.partial)return linkText()+'<small>'+T('仅计已绘步道，缺口处暂停。','Mapped legs only. Preview stops at the gap.')+(anchor===null&&gapFor(origin)+gapFor(site)>4?T('另有站口接驳约 ','Exit gap ≈ ')+(gapFor(origin)+gapFor(site))+' m'+T(' 未计。',' excluded.'):'')+'</small>'
+ if((origin==='footNE'||site==='footNE')&&!r.partial)return T('楼梯为示意。东梯下方到福中路的连接待核。','Schematic stairs. Link to Fuzhong Rd unverified.')
+ if(r.partial)return T('南阶和北梯为示意。','Steps are schematic. ')+linkText()+'<small>'+T('仅计已绘步道，缺口处暂停。','Mapped legs only. Preview stops at the gap.')+(anchor===null&&gapFor(origin)+gapFor(site)>4?T('另有站口接驳约 ','Exit gap ≈ ')+(gapFor(origin)+gapFor(site))+' m'+T(' 未计。',' excluded.'):'')+'</small>'
  if(r.gallery)return T('组员实走至观景平台，进门前有一段露天路。开放情况待核。','Team walk to viewing terrace. One exposed stretch before entry. Check access.')
  if(r.sign&&galleryOD())return T('地下按 B 区导视走。是否通往贵宾厅或二楼待核。','Follow Block B signs. Links to the VIP hall and 2F are unverified.')
  if(r.sign&&xfer())return T('站间连通示意，具体站口接驳和地下走法未实走。','Schematic transfer. Exact exit links unverified.')
@@ -2802,7 +3000,7 @@ function plannerUI(){
  put('wayTip',(r.sign?'':floorStrip(r))+tip(r)+(!indoor&&wet?'<div class="wetNote">'+T('两侧较干，近桥处曾飘雨积水。','Drier at towers. Puddles by bridge.')+'</div>':'')+(!indoor&&(via||wet||r.via.includes('shennan'))?'<button id="knownPath" type="button">'+T('查看现场核对','Field check')+'</button>':''))
  if($('knownPath')){$('knownPath').onclick=r.partial?linkNote:reviewPanel;if(r.partial)put('knownPath',T('查看断点','Check gap'))}
  if(r.partial&&origin==='ft15'&&anchor===null&&r.axis&&page==='plan'){
-  const vip=document.createElement('button');vip.id='viaVIP';vip.textContent=T('到中轴也可经贵宾厅 ↗','Indoor start via VIP hall ↗')
+  const vip=document.createElement('button');vip.id='viaVIP';vip.textContent=T('少淋雨 · 经贵宾厅上二楼 ↗','Indoor start via VIP hall ↗')
   vip.onclick=()=>{const target=site;selectDemo('gallery');galleryEnd=target;plannerUI()}
   $('wayTip').append(vip)
  }
@@ -2882,7 +3080,7 @@ $('walkBack').onclick=()=>{
  const surface=trips[selected]&&!trips[selected].sign?selected:trips.findIndex(q=>!q.sign);if(surface>=0)useTrip(surface)
 }
 $('source').onclick=$('info').onclick=routeNotes
-$('levelSwitch').onclick=()=>{seePass=!seePass;plannerUI();view()}
+$('levelSwitch').onclick=()=>{if(detailView==='roof'){axisLens('axis');return}roofOn=true;seePass=!seePass;plannerUI();view()}
 $('weatherEvent').onclick=()=>{
  if(shower){finishShower();return}
  ++serial;live=null;pending=failed=false
@@ -2894,7 +3092,7 @@ function pathArt(pts,r){
  let d=''
  for(let i=0;i<r.edges.length;i++){
   const e=r.edges[i],p=[pts[i],pts[i+1]]
-  if(r.partial&&e.t==='steps'&&[420,460].includes(e.b)&&[420,460].includes(e.a))d+=line(p,'#006e64',8)+line(p,'#fff',4,'stroke-dasharray="1 5"')
+  if(e.t==='steps'&&[420,460,381,429,430].includes(e.b)&&[420,460,381,429,430].includes(e.a))d+=line(p,'#006e64',detailView?5:8)+line(p,'#fff',detailView?2:4,'stroke-dasharray="1 5"')
   else if(w==='rain'&&bridgeWet(e))d+=line(p,'#bd5d14',8)+line(p,'#fff6db',2,'stroke-dasharray="3 6"')
   else if(e.k==='terrace')d+=line(p,'white',10)+line(p,'#008574',6,'stroke-dasharray="7 5"')
   else if(e.k==='tunnel')d+=line(p,'#653bb9',9)+line(p,'#f9f5ff',2.6,'stroke-dasharray="4 6"')
@@ -2919,7 +3117,8 @@ function undergroundMarkers(){
 function passMode(){
  if(!webgl)return
  const cut=seePass&&is3&&!indoor&&page!=='entry'&&(current.pass||current.roof>0)
- roofGroup.visible=roofOn&&!(cut&&current.roof>0)
+ roofGroup.visible=roofOn
+ roofGroup.getObjectByName('centerSpan').visible=!(cut&&current.roof>0)
  if(!passMeshes.length){
   for(const child of scene.children)if(child.userData?.bookCity)passMeshes.push([child,child.visible])
  }
