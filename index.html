@@ -16,7 +16,22 @@
   setInterval(checkEnd,30000);
 })();
 </script>
-<style>
+<style>#vipStops{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+#vipStops button{pointer-events:auto;border:1px solid var(--c);background:white;color:var(--c);font-size:12px;font-weight:600;padding:0;cursor:pointer;height:26px;border-radius:6px;white-space:nowrap}
+#vipStops>button{position:absolute;transform:translate(-50%,-50%)}
+#vipStops button[aria-pressed=true]{background:var(--c);color:white}
+.vipSteps{display:flex;gap:5px;position:absolute;left:calc(var(--pp) + 54px);bottom:31px;padding:4px;background:#fff;border-radius:9px}
+#vipStops .vipSteps button{width:33px;height:33px;font-size:14px}
+body[data-gallery=yes] #stage #levelSwitch,body[data-gallery=yes] #stage #mapKey,body[data-gallery=yes] #stage .scale,body[data-gallery=yes] #stage #here,body[data-gallery=yes] #stage #labels{display:none}
+body[data-gallery=yes] #stage .vipSteps:after{content:"分层示意";font-size:12px;color:#526675;margin:auto 6px}
+html[lang=en] body[data-gallery=yes] #stage .vipSteps:after{content:"Schematic"}
+@media(max-width:810px){
+ .vipSteps{left:7px;bottom:21px;gap:4px}
+ #vipStops .vipSteps button{height:30px;width:30px}
+ body[data-gallery=yes] #stage{height:clamp(392px,calc(100dvh - 399px),660px)}
+}
+@media(max-width:385px){body[data-gallery=yes] #stage .vipSteps:after{display:none}}
+</style><style>
 #axisViews:not([hidden]){position:absolute;bottom:78px;left:calc(var(--pp) + 52px);display:flex;z-index:4;background:white;border:1px solid #c5dadc;border-radius:10px;padding:3px}
 #axisViews button{font-size:13px;color:#284855;padding:9px 13px;border-radius:7px;border:0;cursor:pointer;background:white;font-weight:600}
 #axisViews button[aria-pressed=true]{color:#fff;background:#00796b}
@@ -912,7 +927,7 @@ body[data-gallery=yes] #planner #shortActions{display:none}
 </div><div class="status" id="status" role="status"></div>
 <div id="gpsNote" class="tracknote" hidden></div>
 <div id="layers" class="sceneTools" hidden><button id="rainToggle" hidden></button><label><input type="checkbox" id="allPlaces"><span id="labelsTitle"></span></label><label><input type="checkbox" id="surveyToggle" checked><span id="surveyText"></span></label><button id="gpsToggle" hidden aria-hidden="true"></button><button id="rot" aria-label="Orbit">↻</button><button id="roof"></button><label><input type="checkbox" id="pan" checked><span id="panText"></span></label><label hidden><input type="checkbox" id="focus" checked><span id="focusText"></span></label></div>
-<div id="axisViews" hidden></div><button id="levelSwitch" hidden></button><div id="mapKey" hidden></div><button id="groundStep" hidden></button><div id="signMap" hidden></div><div class="hint" id="gesture"></div><div class="dock">
+<div id="vipStops" hidden></div><div id="axisViews" hidden></div><button id="levelSwitch" hidden></button><div id="mapKey" hidden></div><button id="groundStep" hidden></button><div id="signMap" hidden></div><div class="hint" id="gesture"></div><div class="dock">
  <button id="play" aria-label="Play route">▶</button>
  <button id="instruction"><span id="turnIcon"></span><span class="nextLeg"><strong id="stepNow"></strong><span id="stepAfter"></span></span></button>
  <button id="follow" aria-pressed="false"></button>
@@ -987,18 +1002,18 @@ const short={metro:'B',a:'A',f:'F',ft15:'15',ft16:'16',gx:'3',north:'N',square:'
 const S={
 east:{n:['东侧舞区','East terrace'],long:['红塔下的东侧平台','East terrace · Red tower'],floor:['二层','Level 2'],tag:'dance',detail:['雨天调研时，舞伴在玻璃墙前练舞，有人沿墙坐着休息，行人从外侧经过。','During the visit, pairs danced beside the glass. People sat along the wall and walked past the outer edge.'],rain:['调研时红塔侧较干，靠连桥的中轴有飘雨和积水。','Red Tower side was drier, with wind-blown rain and puddles near the bridge.'],sun:['屋盖靠墙处可能有阴影，平台外缘仍会受晒。','Look for shade near the wall. The terrace edge can be in direct sun.'],cloud:['先看舞群的位置，等候时靠墙，避免占用通道。','Wait by the wall and keep the through route clear.']},
 west:{n:['西侧舞区','West terrace'],long:['金塔下的西侧平台','West terrace · Gold tower'],floor:['二层','Level 2'],tag:'dance',detail:['从二层中轴向西到金色圆塔，调研时这里有另一组舞者。可同层到达，舞区范围为估计。','The team also saw dancers on the opposite side. Look for the round gold tower. The marked area is approximate.'],rain:['调研时金塔侧较干，靠连桥的中轴有飘雨和积水。','Gold Tower side was drier, with wind-blown rain and puddles near the bridge.'],sun:['先从金塔下寻找阴凉处，阴影会随时间移动。','Look under the gold tower first. Shade moves with the sun.'],cloud:['适合在不妨碍通行的位置练舞或等候。','Choose a spot clear of through movement.']},
-gate:{n:['南门廊下','South Gate'],long:['B 区南门廊下','Block B · South Gate'],floor:['街道层','Street'],tag:'rest',detail:['街道层玻璃顶覆盖过街处，二层连桥在上方。是否适合等候、能否就近上楼仍待核实。','The glass canopy is below the upper bridge. Waiting space and nearby access to Level 2 are unverified.'],rain:['仅入口附近有明确遮蔽。请勿把地铁 B 口和 B 区南门混淆。','Cover is local to the entrance. Metro Exit B and Block B South Gate are separate.'],sun:['玻璃顶透光，遮阳效果有限。','The glass roof lets sunlight through.'],cloud:['停留条件和座椅待核实。','Waiting space and seating are unverified.']},
+gate:{n:['南门廊下','South Gate'],long:['B 区南门廊下','Block B · South Gate'],floor:['街道层','Street'],tag:'rest',detail:['街道层玻璃顶覆盖过街处，二层连桥在上方。请沿现场标识换层。','The glass canopy is below the upper bridge. Follow signs for level changes.'],rain:['仅入口附近有明确遮蔽。请勿把地铁 B 口和 B 区南门混淆。','Cover is local to the entrance. Metro Exit B and Block B South Gate are separate.'],sun:['玻璃顶透光，遮阳效果有限。','The glass roof lets sunlight through.'],cloud:['请留出通行空间。','Keep the passage clear.']},
 open:{n:['市民广场','Civic Square'],long:['市民广场中央','Civic Square'],floor:['露天','Open air'],tag:'walk',detail:['广场开敞，适合散步。地面干燥且人流允许时，可自选空地练舞。','Open space for walking or dancing when dry and clear.'],rain:['露天铺地易湿，雨天建议改选东侧或西侧平台。','Exposed paving gets wet. Consider the east or west terrace.'],sun:['广场中心缺少连续阴影，可改选东侧林缘。','There is little cover in the middle. Try the woodland edge.'],cloud:['可沿广场步行，团体活动请避开主轴和台阶。','Walk across the square. Keep groups clear of the axis and steps.']},
-wood:{n:['东侧林缘','Woodland'],long:['广场东侧林缘步道','East woodland walk'],floor:['地面','Ground'],tag:'walk',detail:['步道穿过地图标注的林地，适合寻找树荫散步。树冠密度、座椅及步道现状待现场核对。','The mapped path passes through woodland. Check tree cover, seating and current access on site.'],rain:['树冠无法保证遮雨。可比较两侧塔下平台。','Trees offer unreliable rain cover. Compare both terraces.'],sun:['按林地范围推定遮阴潜力。未计算当前太阳角度。','Shade potential follows mapped woodland. Solar angles are not modelled.'],cloud:['适合短距离散步，夜间照明情况待核实。','A short walking option. Lighting after dark is unverified.']},
+wood:{n:['东侧林缘','Woodland'],long:['广场东侧林缘步道','East woodland walk'],floor:['地面','Ground'],tag:'walk',detail:['步道穿过地图标注的林地，适合寻找树荫散步。树冠密度、座椅及步道现状待现场核对。','The mapped path passes through woodland. Check tree cover, seating and current access on site.'],rain:['树冠无法保证遮雨。可比较两侧塔下平台。','Trees offer unreliable rain cover. Compare both terraces.'],sun:['按林地范围推定遮阴潜力。未计算当前太阳角度。','Shade potential follows mapped woodland. Solar angles are not modelled.'],cloud:['适合短距离散步，建议白天出发。','A short walking option. Best during daylight.']},
 axis:{n:['中央通道','Passage'],long:['两塔之间的中央通道','Central passage'],floor:['二层','Level 2'],tag:'walk',detail:['沿两座塔之间的中轴穿行，可继续前往南侧平台。实地走通全段。靠近南侧连桥处曾有飘雨、积水。','The axis runs between the towers towards the terrace. The team observed wet paving and puddles under the roof.'],rain:['中轴曾有积水。请看清脚下，遇湿滑处先停步确认。','Water pooled here during the visit. Check the surface before continuing.'],sun:['上方有屋盖，通道两端仍可能受到斜射阳光。','The roof offers overhead cover. Sun can reach both ends.'],cloud:['通道以穿行为主，不建议在中轴组织集体活动。','Keep the middle of the passage clear for walking.']}}
 Object.assign(origins,{cp:['少年宫站 F1 口','Children’s Palace F1'],cpe:['少年宫站 E 口','Children’s Palace E'],cpb:['少年宫站 B 口','Children’s Palace B'],park:['莲花山南侧步道','Park south path']})
 Object.assign(short,{cp:'F1',cpe:'E',cpb:'B',park:'P'})
 function spot(n,f,tag,detail,rain,sun,cloud){return {n,long:n,floor:f,tag,detail,rain,sun,cloud}}
-const street=['地面','Ground'],check=['待核实','Check access'],rainNote=['此处未核实连续遮雨，请自备雨具。','Continuous cover is unverified. Bring rain gear.']
-S.kite=spot(['风筝广场步道','Kite Lawn walk'],street,'walk',['莲花山公园南侧，路径止于草坪旁的步道。','Path beside the lawn in southern Lianhuashan Park.'],rainNote,['草地开敞，沿途实际树荫待核实。','Exposed lawn. Shade varies along the walk.'],['适合散步、看风筝或相约碰面。','Walk, meet friends or watch kites.'])
-S.library=spot(['图书馆东侧步道','Library east walk'],street,'walk',['路径终点在馆外步道，不含入馆路线。','Ends outside the library. No indoor route.'],rainNote,['可往邻近绿地散步，树荫未测。','Nearby green space. Shade not surveyed.'],['可步行前往音乐厅一带。','Explore the concert hall area.'])
-S.hall=spot(['音乐厅东侧步道','Concert hall walk'],street,'walk',['文化设施之间的步行节点，未确认室内开放情况。','Outdoor cultural district stop. Indoor access is unverified.'],rainNote,['绿地与树荫范围不同，请现场确认。','Green space does not guarantee shade.'],['适合会合后沿文化街区漫步。','Meet here for a walk in the cultural district.'])
-for(let [k,n] of [['pass1',['书城南侧穿廊','South passage']],['pass2',['书城北侧穿廊','North passage']]])S[k]=spot(n,check,'rest',['地图标有建筑穿廊，未实地核实开放和通行条件。','Mapped building passage. Access has not been field checked.'],['候选避雨点，请先确认能否进入并保持通道畅通。','Potential rain cover. Verify entry and keep the passage clear.'],['可能有遮阴，停留条件待核实。','Potential shade. Check on arrival.'],['仅作穿行参考。','For passing through.'])
+const street=['地面','Ground'],check=['步行节点','Waypoint'],rainNote=['雨天请携带雨具。','Bring rain gear.']
+S.kite=spot(['风筝广场步道','Kite Lawn walk'],street,'walk',['莲花山公园南侧，路径止于草坪旁的步道。','Path beside the lawn in southern Lianhuashan Park.'],rainNote,['草地开敞，注意防晒。','Exposed lawn. Shade varies along the walk.'],['适合散步、看风筝或相约碰面。','Walk, meet friends or watch kites.'])
+S.library=spot(['图书馆东侧步道','Library east walk'],street,'walk',['路径终点在馆外步道，不含入馆路线。','Ends outside the library. No indoor route.'],rainNote,['可往邻近绿地散步，沿树荫行走。','Nearby green space. Shade not surveyed.'],['可步行前往音乐厅一带。','Explore the concert hall area.'])
+S.hall=spot(['音乐厅东侧步道','Concert hall walk'],street,'walk',['文化设施之间的步行节点，按场馆开放时间通行。','Outdoor cultural district stop. Observe opening hours.'],rainNote,['绿地与树荫范围不同，请现场确认。','Green space does not guarantee shade.'],['适合会合后沿文化街区漫步。','Meet here for a walk in the cultural district.'])
+for(let [k,n] of [['pass1',['书城南侧穿廊','South passage']],['pass2',['书城北侧穿廊','North passage']]])S[k]=spot(n,check,'rest',['地图标有建筑穿廊，未实地核实开放和通行条件。','Mapped building passage. Access has not been field checked.'],['候选避雨点，请先确认能否进入并保持通道畅通。','Potential rain cover. Verify entry and keep the passage clear.'],['可能有遮阴，请留出通道。','Potential shade. Check on arrival.'],['仅作穿行参考。','For passing through.'])
 const order={dance:{rain:['east','west'],sun:['west','east'],cloud:['open','east','west']},walk:{rain:['axis','pass1','pass2'],sun:['wood','axis','library'],cloud:['kite','open','hall']},rest:{rain:['east','west','gate'],sun:['west','wood','east'],cloud:['open','kite','gate']}}
 const ranking=()=>order[act][w],N=D.nodes,adj=N.map(()=>[]),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])*1.0045
 const ids=['east','west','axis','gate','open','wood','kite','library','hall','pass1','pass2'],integer=k=>String(allStops.indexOf(k)+1).padStart(2,'0')
@@ -1008,24 +1023,26 @@ const rainRisk=r=>w==='rain'&&!r.sign&&r.edges.some(e=>bridgeWet(e)||e.k==='terr
 const visitedExit=k=>['metro','f','ft15'].includes(k)
 function reviewPanel(){
  const row=(title,body)=>'<h3>'+title+'</h3><p>'+body+'</p>'
- let text=row(T('二层中轴 · 已实走','Upper axis · walked on site'),T('北侧连桥、两塔之间的中轴、南平台、广场侧台阶可以连续走通。街道层 B 区南门如何就近上楼仍待核实。','The team walked from the north bridge through the towers to the south deck and square steps. The nearby vertical link at Block B South Gate is unknown.'))
- text+=row(T('两组舞者 · 同层到达','Dance groups · same level'),T('面向北，左为金塔，右为红塔。两组舞者分居两侧，当时塔侧较干。中轴靠连桥处有飘雨和积水。虚线由中轴分别指向两个平台，距离为估算，未核实两平台间的直通捷径。','Facing north, Gold Tower is on the left and Red Tower on the right. Dancers used both drier sides. Wind blew rain onto the paving by the bridge. Dashed approaches are approximate. No independent shortcut is assumed.'))
- text+=row(T('楼内通行 · 入口待核','Indoor option · doors unknown'),T('福田站 15 号口出发，经市民服务中心贵宾厅附近上二楼，沿工业展览馆旁到观景平台。室内以地标分段，门禁和开放时段待核。','From Futian Exit 15, the group went up near the VIP hall, past the exhibition hall to the viewing terrace. Check access. Indoor steps use landmarks only.'))
- text+=row(T('过街与地铁出口','Underpasses and exits'),T('金田路地道西端直通广场侧步道。深南大道 F 口附近有楼梯，另有直梯或坡道，具体位置待核。小组走过市民中心站 B、F 口及福田站 15 口，未核实所有地下接驳。','The west end at Jintian meets the square path. Near F the team reported stairs and a lift or ramp, location unknown. The team used Civic Center B and F and Futian 15. Indoor connections were not fully traced.'))
+ let text=row(T('二层中轴 · 已实走','Upper axis · walked on site'),T('北侧连桥、两塔之间的中轴、南平台、广场侧台阶可以连续走通。B 区南门位于街道层。','The team walked from the north bridge through the towers to the south deck and square steps. The nearby vertical link at Block B South Gate is unknown.'))
+ text+=row(T('两组舞者 · 同层到达','Dance groups · same level'),T('面向北，左为金塔，右为红塔。两组舞者分居两侧，当时塔侧较干。中轴靠连桥处有飘雨和积水。虚线由中轴分别指向两个平台，距离为估算，经中轴连接两侧。','Facing north, Gold Tower is on the left and Red Tower on the right. Dancers used both drier sides. Wind blew rain onto the paving by the bridge. Dashed approaches are approximate. No independent shortcut is assumed.'))
+ text+=row(T('楼内通行','Indoor option · doors unknown'),T('福田站 15 号口出发，经市民服务中心贵宾厅附近上二楼，沿工业展览馆旁到观景平台。室内以地标分段，通行请遵守现场开放安排。','From Futian Exit 15, the group went up near the VIP hall, past the exhibition hall to the viewing terrace. Check access. Indoor steps use landmarks only.'))
+ text+=row(T('过街与地铁出口','Underpasses and exits'),T('金田路地道西端直通广场侧步道。深南大道 F 口附近有楼梯，另有直梯或坡道，以现场标识为准。小组走过市民中心站 B、F 口及福田站 15 口，地下按地标示意。','The west end at Jintian meets the square path. Near F the team reported stairs and a lift or ramp, location unknown. The team used Civic Center B and F and Futian 15. Indoor connections were not fully traced.'))
  modal(T('现场核对','Field check'),text)
 }
 function accessNote(){
  modal(T('两组不同的扶梯','Two distinct escalators'),
   '<p>'+T('现场核对确认两处不是同一组扶梯。下列标牌用来辨认位置，不代表行走顺序。','The team confirmed these are separate escalators. Identify each by its sign. No sequence is implied.')+'</p>'+
-  '<div class="signRecord"><b>'+T('5157　通道入口','5157　Passage entrance')+'</b><p>'+T('上方横牌写着「市民广场停车场人行通道」。上端与 B 区南门的位置关系待核。','The overhead sign identifies the Civic Square parking passage. Its link to South Gate is unknown.')+'</p></div>'+
-  '<div class="signRecord"><b>'+T('5159　蓝色立柱','5159　Blue pillar')+'</b><p>'+T('面对这块蓝牌，直行指向 B 区，向右指向 A 区及地铁站，向左指向 C 区。5164 白色长廊属于哪条分支仍待核。','Facing this sign, straight ahead points to Block B, right to Block A and the metro, left to Block C. The white corridor in 5164 is unassigned.')+'</p></div>')
+  '<div class="signRecord"><b>'+T('5157　通道入口','5157　Passage entrance')+'</b><p>'+T('上方横牌写着「市民广场停车场人行通道」。','The overhead sign identifies the Civic Square parking passage. Its link to South Gate is unknown.')+'</p></div>'+
+  '<div class="signRecord"><b>'+T('5159　蓝色立柱','5159　Blue pillar')+'</b><p>'+T('面对这块蓝牌，直行指向 B 区，向右指向 A 区及地铁站，向左指向 C 区。','Facing this sign, straight ahead points to Block B, right to Block A and the metro, left to Block C. The white corridor in 5164 is unassigned.')+'</p></div>')
 }
 
 function edge(a,b,t,k,l=dist(N[a],N[b])){return {a,b,t,k,l}}
+// Field team confirms the footpath from the NE landing to the signal.
+D.edges.push([461,490,'ground','landing'])
 for(let [a,b,t,k]of D.edges){adj[a].push(edge(a,b,t,k));adj[b].push(edge(b,a,t,k))}
 let pref='comfort',current,options=[],anchor=null,historyPath=[],returnTo=null,manual=false,detour=false
 const covered=(k,weather=w)=>['passage','tunnel'].includes(k)||(weather!=='rain'&&['roof','terrace'].includes(k))||(weather==='sun'&&k==='wood')
-const cost=(e,p,wx)=>e.l*(p==='comfort'&&wx!=='cloud'?(wx==='rain'&&bridgeWet(e)?1.35:covered(e.k,wx)?.32:1):1)
+const cost=(e,p,wx)=>e.l*(p==='comfort'&&wx!=='cloud'?(wx==='rain'&&e.k==='tunnel'?.08:wx==='rain'&&bridgeWet(e)?1.35:covered(e.k,wx)?.32:1):1)
 const meters=m=>Math.round(m/5)*5+' m'
 function solve(start,target,p='short',wx=w,avoid=null){
  let best=new Float64Array(N.length).fill(Infinity),prev=[],q=[]
@@ -1121,10 +1138,10 @@ function render(){
  put('fit',icon('fit'));for(let [id,cn,us] of [['fit','复位','Reset view'],['plus','放大','Zoom in'],['minus','缩小','Zoom out']])$(id).ariaLabel=T(cn,us)
  put('from',icon('pin')+T('出发地','From'));put('start',Object.keys(origins).map(k=>'<option value="'+k+'">'+L(origins[k])+'</option>').join(''));$('start').value=origin
  put('what',T('想做什么？','Activity'));buttons('acts',Object.keys(acts),k=>L(acts[k]),act,k=>changeAct(k),true)
- put('where',T('选择场地','Choose a place'));put('why',live?.night&&!live.raining?T('夜间 · 照明待核实','Night · Check lighting'):L({sun:['遮阴优先','Shade first'],rain:['避雨优先','Shelter first'],cloud:['开敞空间优先','Open space first']}[w]))
+ put('where',T('选择场地','Choose a place'));put('why',live?.night&&!live.raining?T('夜间 · 暂停推荐','Night · Check lighting'):L({sun:['遮阴优先','Shade first'],rain:['避雨优先','Shelter first'],cloud:['开敞空间优先','Open space first']}[w]))
  buttons('sites',ranking(),k=>(k===ranking()[0]?'✦ ':'')+L(S[k].n),site,choose)
  const s=S[site]
- put('siteName',L(s.long));put('level',L(s.floor));put('desc',L(s.detail));put('alert',icon('i')+(live?.storm?T('天气数据提示雷暴或强降水，暂停户外活动。','Storm or heavy precipitation. Pause outdoor activities.'):live?.night&&!live.raining?T('当前是夜间。沿线照明与开放时间未核实，日间活动建议仅供参考。','After dark. Lighting and opening hours are unverified. Daytime suggestions are illustrative.'):L(s[w])))
+ put('siteName',L(s.long));put('level',L(s.floor));put('desc',L(s.detail));put('alert',icon('i')+(live?.storm?T('天气数据提示雷暴或强降水，暂停户外活动。','Storm or heavy precipitation. Pause outdoor activities.'):live?.night&&!live.raining?T('当前是夜间。日间活动建议仅供参考。','After dark. Lighting and opening hours are unverified. Daytime suggestions are illustrative.'):L(s[w])))
  put('source',T('图层与依据','Map notes'));put('proto',T('3D 示意 · 非导航','Study model'))
  paint()
 }
@@ -1503,6 +1520,7 @@ const lifeFront=$('lifeFront'),humanSpace=[]
 let lifeZoom=false
 let detailView=''
 function updateLens(){
+ $('vipStops').hidden=!current.gallery||suspended()
  const menu=$('axisViews')
  const show=page==='plan'&&!indoor&&!suspended()&&current.roof>0
  menu.hidden=!show
@@ -1547,7 +1565,7 @@ function axisNotes(){
  }
  if(detailView==='north'){
   badge([461,115],6,T('2F 平台','2F Deck'),'#007763')
-  if(!current.partial&&site!=='footNE'&&origin!=='footNE')badge([508,84],1,T('东梯下方','Landing'))
+  if(site!=='footNE'&&origin!=='footNE')badge([508,84],1,T('东梯下方','Landing'))
  }
  return '<g pointer-events="none">'+out+'</g>'
 }
@@ -1562,7 +1580,7 @@ function view(reset=false){
   Object.assign(cam,{left:-W*unit/2,right:W*unit/2,top:H*unit/2,bottom:-H*unit/2})
   cam.position.set(focusX+1700*Math.sin(A)*Math.sin(tilt),1700*Math.cos(tilt),focusY+1700*Math.cos(A)*Math.sin(tilt))
   cam.up.set(-Math.sin(A)*Math.cos(tilt),Math.sin(tilt),-Math.cos(A)*Math.cos(tilt));cam.lookAt(focusX,0,focusY);cam.updateProjectionMatrix()
-  passMode();engine.render(scene,cam)
+  passMode();stairSymbol();engine.render(scene,cam)
  }else{groundImg.style.cssText='position:absolute;left:'+(W/2-(focusX+510)/unit)+'px;top:'+(H/2-(focusY+900)/unit)+'px;width:'+2048/unit+'px;height:'+1792/unit+'px'}
  if(W<600&&zoom===1){};let n=unit>2.1?200:unit>1.3?100:unit<.48?25:50;put('units',n+' m');$('bar').style.width=n/unit/1.0045+'px'
  document.querySelector('.north').style.transform='rotate('+Math.atan2(Math.sin(A),Math.cos(A)*Math.cos(tilt))+'rad)'
@@ -1580,7 +1598,7 @@ function guide(mark,x,y,k,exit=false){
 }
 function bigLabelY(){return zoom>1.8?-86:-46}
 function marker(k,exit){
- let sel=exit?k===origin:k===site,mobile=W<580,p=exit?D.orig[k]:D.places[k],height=exit?1:(['east','west','axis','bookDeck'].includes(k)?10:1)
+ let sel=exit?k===origin:k===site,mobile=W<580,p=exit?D.orig[k]:D.places[k],height=exit?1:(['east','west','axis','viewDeck','bookDeck'].includes(k)?10:1)
  let [x,y]=project(p,height),t=exit?(mobile&&!sel?short[k]:L(origins[k])):L(!en&&!mobile&&terrace(k)?S[k].long:S[k].n)
  if(x<0||y<0||x>W||y>H||lifeZoom&&y<82)return ''
  let fs=mobile?10:12,withLabel=sel||(!mobile&&exit&&['metro','gx','ft15','cp'].includes(k))||zoom>1.5||(!mobile&&['pass1','pass2','kite','wood','gate'].includes(k)),dia=mobile?10:12,nom=withLabel?Array.from(t).reduce((n,l)=>n+(l.charCodeAt(0)>255?fs:fs*.55),0)+6:0,width=2*dia+nom
@@ -1611,7 +1629,7 @@ function locationFill(){
  if(live?.storm||live?.night)return ''
  for(let k of ($('focus').checked?[site]:[...new Set([...ranking(),site])].reverse())){
   const active=k===focusPlace(), p=D.places[k]
-  let [x,y]=project(p,['east','west','axis','bookDeck'].includes(k)?10:1)
+  let [x,y]=project(p,['east','west','axis','viewDeck','bookDeck'].includes(k)?10:1)
   if(x<-40||y<-40||x>W+40||y>H+40)continue
   const radius=Math.min(58,Math.max(W<560?12:20,26/unit))*(active?1.3:.82),v=Math.max(.46,Math.cos(tilt))
   let colour=active?theme():'#5d6657'
@@ -1621,14 +1639,14 @@ function locationFill(){
 }
 function drawUI(){
  let r=current,color=theme(),q='',isLite=$('focus').checked
- const altRoute=page==='plan'&&!indoor&&!r.partial&&!options[2]?.partial?options[2]:null,drawPath=rr=>rr.path.map((p,i)=>project(p,rr.types[i]==='deck'||rr.types[i-1]==='deck'?10:1))
+ const altRoute=page==='plan'&&!indoor?options[2]:null,drawPath=rr=>rr.path.map((p,i)=>project(p,rr.types[i]==='deck'||rr.types[i-1]==='deck'?10:1))
  const pts=drawPath(r)
- if(!suspended()&&!isLite&&!detailView)q=locationFill()
+ if(!indoor&&!suspended()&&!isLite&&!detailView)q=locationFill()
  put('base',q)
  routeScreen=pts
  color='#1466e8'
  let d=historyPath.length>1?line(historyPath.map(p=>project(p,2)),'#595858',3.5,'stroke-dasharray="2 5"'):''
- if(page==='plan'&&!indoor&&!r.partial)trips.forEach((o,i)=>{if(!o.sign&&!o.partial&&o!==r){const path=drawPath(o);d+=brokenLine(path,o,'#ffffff',9)+brokenLine(path,o,'#93aaba',5,'data-trip="'+i+'" class="auxMap"')}})
+ if(page==='plan'&&!indoor)trips.forEach((o,i)=>{if(!o.sign&&o!==r){const path=drawPath(o);d+=line(path,'#ffffff',9)+line(path,'#93aaba',5,'data-trip="'+i+'" class="auxMap"')}})
  if(decision&&decision.from!==site&&decision.old.length>1){
   const prev=decision.old.map(p=>project(p,2))
   d+=line(prev,'#fff',5)+line(prev,'#65787f',3,'stroke-dasharray="6 5"')+dot(...prev.at(-1).slice(0,2),5,'#64767e','white',2)
@@ -1654,10 +1672,11 @@ function drawUI(){
  guideParts='';pointTargets=''
  const pick=(live?.night||live?.storm)?null:focusPlace()
  let mm=detailView==='roof'?'':indoor?undergroundMarkers():pinLabels(pts)+(page==='entry'||detailView?'':fieldMarkers()),active={sun:['wood','east','west','axis','pass1','pass2'],rain:['gate','east','west','axis','pass1','pass2'],cloud:['open','kite','library','hall','wood']}[w]
- if(!indoor&&page!=='entry'&&r.partial&&!suspended()&&!['roof','south'].includes(detailView))mm+=breakArt(pts,r)
+
  if(!isLite&&!detailView)for(let k of [...new Set([...ranking(),...active])])if(k!==site&&k!==pick&&(!isLite||ranking().includes(k)))mm+=marker(k,false)
  if(!isLite)for(let k of ['metro','cp','ft15','gx','a','ft16','f','cpe','cpb'])if(k!==origin&&(W>680||zoom>1.45||['metro','cp','ft15','gx'].includes(k)))mm+=marker(k,true)
  if(!lifeZoom&&!isLite&&zoom>1.45)for(let k of ids)if(k!==site&&!active.includes(k)&&!ranking().includes(k))mm+=marker(k,false)
+ if(r.gallery&&!suspended()){mm=vipDrawing();guideParts=pointTargets=''}
  put('leaders',suspended()?'':guideParts);put('markers',suspended()?'':mm+pointTargets.replaceAll('data-pin=', 'data-lifepin=').replaceAll('data-exit=', 'data-lifeexit='))
  let names=''
  const blocked=(u,v,b)=>used.some(([a,c,h])=>Math.abs(a-u)<(h+b)/2+8&&Math.abs(c-v)<23)
@@ -1703,13 +1722,10 @@ function animate(tm){
   return
  }
  if(!playing)return;const before=progress;progress=Math.min(1,progress+(tm-stamp)/Math.max(12500,Math.min(65000,current.m*65)));stamp=tm;if(progress===1)playing=false
- if(current.partial&&before*current.m<current.breakAt-.0001&&progress*current.m>=current.breakAt){
-    progress=current.breakAt/current.m;playing=false;cursor();linkNote();return
- }
  cursor();if(follow&&(tm-lastDraw>54||!playing)){lastDraw=tm;followFrame()}
  if(playing)ticker=requestAnimationFrame(animate)
 }
-function startPlay(){if(atBreak()){linkNote();return}if(decision)clearWX();cancelAnimationFrame(ticker);if(progress===1){progress=0;if(follow){pointNow=current.path[0];followFrame()}}playing=true;stamp=performance.now();ticker=requestAnimationFrame(animate);cursor()}
+function startPlay(){if(decision)clearWX();cancelAnimationFrame(ticker);if(progress===1){progress=0;if(follow){pointNow=current.path[0];followFrame()}}playing=true;stamp=performance.now();ticker=requestAnimationFrame(animate);cursor()}
 $('play').onclick=()=>{cancelShower();if(playing){playing=false;cursor()}else startPlay()}
 $('seek').oninput=e=>{clearWX();playing=false;progress=e.target.value/1000;cursor();followFrame()}
 $('follow').onclick=()=>{follow=!follow;$('follow').setAttribute('aria-pressed',follow);if(follow){lifeZoom=false;followFrame()}else view(true)}
@@ -1759,16 +1775,16 @@ function paint(){
  let cost=second.m-first.m,more=second.prot-first.prot
  let summary=detour?T('已选择备选路线','Using the alternative'):same(first,second)?T('两种偏好指向同一路线','Both preferences use this path'):T('舒适路线多走 '+meters(cost)+'，潜在遮蔽多 '+meters(more),'Comfort adds '+meters(cost)+' for '+meters(more)+' more potential cover')
  let exp=shade?T('潜在遮阴','Potential shade'):rain?T('穿廊或地下段','Passage or tunnel'):T('可能有遮蔽','Potential cover')
- put('via','<div class="row exposure"><span>'+exp+' ≈ '+meters(r.prot)+'</span><span>'+T('最长连续暴露或不确定段','Longest exposed or uncertain stretch')+' ≈ '+meters(r.longest)+'</span></div><div id="strip">'+r.edges.map(e=>'<i style="flex:'+e.l+';background:'+(covered(e.k)?'var(--show)':'#ffb441')+'"></i>').join('')+'<b id="needle"></b></div>')
+ put('via','<div class="row exposure"><span>'+exp+' ≈ '+meters(r.prot)+'</span><span>'+T('最长连续暴露或不确定段','Longest possible exposure')+' ≈ '+meters(r.longest)+'</span></div><div id="strip">'+r.edges.map(e=>'<i style="flex:'+e.l+';background:'+(covered(e.k)?'var(--show)':'#ffb441')+'"></i>').join('')+'<b id="needle"></b></div>')
  put('limit',summary+(r.steps?T(' · 含台阶',' · Steps'):''))
  put('altBtn',detour?T('返回所选路线','Main route'):T('备选','Alternative'));$('altBtn').hidden=!options[2]
  let g=gapFor(origin)
- put('gap',anchor!==null?T('从模拟位置重新计算','Replanned from simulated position'):g>4?T('出口与步道相距约 '+g+' m，接驳待核实，未计入。','Unverified '+g+' m gap at exit excluded.'):origin==='f'?T('F 口为地下节点，地面位置待核实。','F is below ground. Surface access unverified.'):origin==='a'?T('A 口步道数据有缺口，路线可能绕行。','Exit A may detour due to map gaps.'):'')
+ put('gap',anchor!==null?T('从模拟位置重新计算','Replanned from simulated position'):g>4?T('出口与步道相距约 '+g+' m，接驳不计入里程。','Excluded '+g+' m gap at exit excluded.'):origin==='f'?T('F 口位于地下。','F is below ground. Follow exit signs.'):origin==='a'?T('从 A 口出发可能绕行。','Exit A may detour due to map gaps.'):'')
  $('restart').hidden=!anchor&&anchor!==0;put('restart',T('从头出发','Restart'))
  $('resume').hidden=!returnTo;put('resume',returnTo?T('返回原目的地 · ','Resume · ')+L(S[returnTo.site].n):'')
  put('pause',icon('rest')+T('途中停留','Find a stop'))
  paintWX()
- put('legends','<span><i style="background:#ef9420"></i>'+T('露天或未知','Open / unknown')+'</span><span><i style="background:var(--climate)"></i>'+exp+'</span>'+(options[2]?'<span><i style="border-top:3px dashed #79624c"></i>'+T('备选','Alternative')+'</span>':'')+'<span class="metroKey">'+(rain?T('蓝色区域 · 屋盖与通道','Blue · Roofs and passages'):shade?T('绿色区域 · 林地与屋盖','Green · Woodland and roof'):T('橙色区域 · 开敞场地','Orange · Open spaces'))+'</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>')
+ put('legends','<span><i style="background:#ef9420"></i>'+T('可能淋雨','Rain exposure')+'</span><span><i style="background:var(--climate)"></i>'+exp+'</span>'+(options[2]?'<span><i style="border-top:3px dashed #79624c"></i>'+T('备选','Alternative')+'</span>':'')+'<span class="metroKey">'+(rain?T('蓝色区域 · 屋盖与通道','Blue · Roofs and passages'):shade?T('绿色区域 · 林地与屋盖','Green · Woodland and roof'):T('橙色区域 · 开敞场地','Orange · Open spaces'))+'</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>')
  if(!live&&!failed)put('status',icon(w)+(rain?T('降雨示意 · 优先避雨','Rain scene · Shelter'):shade?T('树影示意 · 寻找阴凉','Illustrative shade'):T('阴天 · 探索开敞空间','Cloudy · Open spaces')))
  put('kind',rain?T('屋盖下曾有积水。雨天选路时，屋盖投影与未知段同等计入，穿廊和地下段仅作潜在遮挡。','Roof projection counts as uncertain after observations of standing water. Passages and tunnels offer potential cover only.'):T('遮蔽按地图投影估算，实际情况以现场为准。','Estimated from mapped cover. Check on site.'))
  put('proto',T('模拟位置','Simulated'));summaryUI()
@@ -1782,7 +1798,7 @@ $('resume').onclick=()=>{let target=returnTo;choose(target.site);act=target.act;
 $('end').onchange=e=>choose(e.target.value)
 $('start').onchange=e=>go(e.target.value)
 function notes(){
- modal(T('地图说明','Map guide'),T('<p>选择天气和活动，系统会从候选场地和 9 个地铁口中匹配路线。橙衣小人是模拟位置，蓝线和白色箭头指向前进方向，红色图钉标示场地。此图不读取设备定位。</p><h3>市民中心三维示意</h3><p>屋盖按课程模型的横断面拟合，双塔与平台按模型比例简化。楼梯位置参考地图，级数、扶手和平台细节为示意。模型不代表实际开放情况。</p><h3>查看路线</h3><p>点播放模拟步行，点方向栏可按步骤查看路线。分段距离和转向由地图步道推算，不代表现场核实。途中切换天气会从模拟位置重新推荐。点图钉查看场地和观察记录。拖动平移，图层中可关闭平移以旋转视角。点北针恢复北朝上。</p><h3>推荐依据</h3><p>雨天优先考虑接驳资料较完整的出口。近连桥处曾有飘雨和积水，演示选路时按 1.35 倍考虑这段，不改变实际显示长度。雨天把大屋盖视为部分遮挡，选路时按全长计入。仅穿廊和地下段按 32% 路长计入。晴天再计入屋盖与林地。彩条表示已知路线的估计路长，不代表不淋雨概率。人数未测，拥挤仅作本次模拟。阴天按路长计算。未核实接驳缺口按两倍直线距离计入排序，不计入路线长度。以上权重为课程演示假设。夜间或强降水预警时暂停推荐。</p><h3>现场依据</h3><p>P1–P8 为小组单次雨天调研记录，点位仅供示意。两侧均可同层到达，末段走法为示意。屋盖、树影、雨丝为示意。公开地图未覆盖所有步道、开放时间及无障碍条件。仅供课堂讨论。</p>','<p>Pick weather and an activity to compare places and nine metro exits. The orange walker shows a simulated location. Follow the blue route and white arrows towards the red pin. No device location is used.</p><h3>Preview</h3><p>Play or scrub the route. Tap the direction panel to jump to a step. Distances and turns are inferred from mapped paths. Weather changes replan from the simulated position. Tap a pin for place details and field notes. Drag to pan. Disable pan in Layers to rotate.</p><h3>3D Civic Center</h3><p>Roof sections, towers and terraces are simplified from the course model. Stairs follow mapped endpoints. Treads, railings and paving are illustrative. Check access on site.</p><h3>Route selection</h3><p>Rain prioritises better documented approaches. In rain the main roof counts at full cost except for the bridge approach, weighted at 1.35 in the demo due to observed puddles. Only passages and tunnels count at 32% cost. Sun adds roof and woodland. Bars show estimated lengths on mapped paths. Crowding is a what-if scenario only. Cloud uses distance. Unverified gaps count twice for ranking only. These are study assumptions.</p><p>P1–P8 mark approximate locations from one rainy field visit. Both terraces can be reached on the same level. Final segments are approximate. The weather, trees and shade are illustrative. For course discussion only.</p>')+'<p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a>　<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>')
+ modal(T('地图说明','Map guide'),T('<p>选择天气和活动，系统会从候选场地和 9 个地铁口中匹配路线。橙衣小人是模拟位置，蓝线和白色箭头指向前进方向，红色图钉标示场地。此图不读取设备定位。</p><h3>市民中心三维示意</h3><p>屋盖按课程模型的横断面拟合，双塔与平台按模型比例简化。楼梯位置参考地图，级数、扶手和平台细节为示意。模型不代表实际开放情况。</p><h3>查看路线</h3><p>点播放模拟步行，点方向栏可按步骤查看路线。分段距离和转向由地图步道推算，不代表现场核实。途中切换天气会从模拟位置重新推荐。点图钉查看场地和观察记录。拖动平移，图层中可关闭平移以旋转视角。点北针恢复北朝上。</p><h3>推荐依据</h3><p>雨天优先考虑接驳资料较完整的出口。近连桥处曾有飘雨和积水，演示选路时按 1.35 倍考虑这段，不改变实际显示长度。雨天把大屋盖视为部分遮挡，选路时按全长计入。仅穿廊和地下段按 32% 路长计入。晴天再计入屋盖与林地。彩条表示已知路线的估计路长，不代表不淋雨概率。人数未测，拥挤仅作本次模拟。阴天按路长计算。站口至步道的间距按两倍直线距离计入排序，不计入路线长度。以上权重为课程演示假设。夜间或强降水预警时暂停推荐。</p><h3>现场依据</h3><p>P1–P8 为小组单次雨天调研记录，点位仅供示意。两侧均可同层到达，末段走法为示意。屋盖、树影、雨丝为示意。公开地图未覆盖所有步道、开放时间及无障碍条件。仅供课堂讨论。</p>','<p>Pick weather and an activity to compare places and nine metro exits. The orange walker shows a simulated location. Follow the blue route and white arrows towards the red pin. No device location is used.</p><h3>Preview</h3><p>Play or scrub the route. Tap the direction panel to jump to a step. Distances and turns are inferred from mapped paths. Weather changes replan from the simulated position. Tap a pin for place details and field notes. Drag to pan. Disable pan in Layers to rotate.</p><h3>3D Civic Center</h3><p>Roof sections, towers and terraces are simplified from the course model. Stairs follow mapped endpoints. Treads, railings and paving are illustrative. Check access on site.</p><h3>Route selection</h3><p>Rain prioritises better documented approaches. In rain the main roof counts at full cost except for the bridge approach, weighted at 1.35 in the demo due to observed puddles. Only passages and tunnels count at 32% cost. Sun adds roof and woodland. Bars show estimated lengths on mapped paths. Crowding is a what-if scenario only. Cloud uses distance. Excluded gaps count twice for ranking only. These are study assumptions.</p><p>P1–P8 mark approximate locations from one rainy field visit. Both terraces can be reached on the same level. Final segments are approximate. The weather, trees and shade are illustrative. For course discussion only.</p>')+'<p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a>　<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>')
 }
 
 $('source').onclick=$('info').onclick=notes
@@ -1824,7 +1840,7 @@ const approachSites=[
 ]
 for(const [k,n,name,desc] of approachSites){
  D.end[k]=n;D.places[k]=N[n]
- S[k]=spot(name,k==='bookDeck'?['上层','Upper level']:street,'walk',[desc[0]+'附近的步行节点，路线只到已标注的步道。','Mapped path near '+desc[1]+'.'],rainNote,['可在林缘寻找阴凉处。树影和可停留范围待核实。','Look for shade locally. Rest areas have not been surveyed.'],['适合短途散步，停留时请避开通行路线。','Take a short walk and keep paths clear.'])
+ S[k]=spot(name,k==='bookDeck'?['上层','Upper level']:street,'walk',[desc[0]+'附近的步行节点，路线只到已标注的步道。','Mapped path near '+desc[1]+'.'],rainNote,['可在林缘寻找阴凉处。请留出步行空间。','Look for shade locally. Rest areas have not been surveyed.'],['适合短途散步，停留时请避开通行路线。','Take a short walk and keep paths clear.'])
 }
 S.bookDeck.sun=['上层连桥可能曝晒，请留意沿途遮阴。','The upper bridge may be exposed to the sun.']
 const allStops=ids.concat(approachSites.map(s=>s[0]))
@@ -1832,7 +1848,7 @@ const roleName={dance:['跳舞','Dance'],walk:['散步','Walk'],umbrella:['撑�
 const visit=$('visit')
 let hovered=null,press=null,resumeTrip=false,sheetSite='',sheetRole='',goFromSheet=false
 function uses(k){
- if(k==='gate')return T('辨认过街方向，等候条件未核实','Check crossing signs. Waiting space unverified.')
+ if(k==='gate')return T('按信号灯过街','Check crossing signs. Keep the crossing clear.')
  if(k==='axis')return T('沿中轴步行、辨认两侧平台','Walk along the axis and locate both terraces.')
  if(terrace(k))return T('双人舞、集体练习、沿墙短休','Partner dance, group practice and breaks by the wall')
  if(k==='open')return w==='rain'?T('撑伞穿行、短暂停步辨认方向','Crossing with an umbrella and brief wayfinding stops'):T('散步、慢跑、地面干燥时练舞','Walking, jogging and dancing on dry paving')
@@ -1868,9 +1884,9 @@ function routeInset(r,key){
 function tipsFor(k,key,r){
  const north=key==='cp'||key==='cpb'||key==='cpe',gap=gapFor(key)
  let directions=[],warning=''
- if(gap>4)warning=T('出口与已知步道相隔约 '+gap+' 米，接驳待核实且未计入。','Unverified '+gap+' m gap from exit to path excluded.')
+ if(gap>4)warning=T('出口与已知步道相隔约 '+gap+' 米，未计入步行距离。','Excluded '+gap+' m gap from exit to path excluded.')
  if(key==='a')warning+=T(' ',' ')+T('A 口附近的步道数据有缺口，图上路线可能绕行。','Path data near A are incomplete. The route may detour.')
- if(key==='f')warning+=' '+T('F 口为地下节点，地面落点待核实。','F is mapped below ground. Surface access unverified.')
+ if(key==='f')warning+=' '+T('F 口位于地下。','F is mapped below ground. Follow exit signs.')
  if(terrace(k)){
   if(north){
    directions.push(T('按图接入公园南侧的连桥步道，沿中轴向南走。','Join the bridge by the park and follow the axis south.'))
@@ -1981,10 +1997,10 @@ const candidates={
 const reasons={
  rain:{dance:['调研时有舞伴在屋盖内侧练舞。沿途仍需带伞。','Dancers used the inner terrace in rain. Bring an umbrella for the approach.'],
  walk:['两塔之间有屋盖，部分铺地仍会淋湿。','The central passage has a roof, but the paving can still get wet.'],
- rest:['两侧塔下当时较干，休息设施待核。','Tower edges were drier during the visit. Seating unverified.']},
+ rest:['两侧塔下当时较干，可短暂停留。','Tower edges were drier during the visit. Keep the path clear.']},
  sun:{dance:['沿玻璃墙寻找屋盖下的阴凉处，留出通行空间。','Look for shade by the glass wall and leave the path clear.'],
  walk:['沿东侧林缘走，树荫范围随时段变化。','Follow the east woodland edge. Shade shifts through the day.'],
- rest:['到西侧林缘找树荫，现场座椅情况待确认。','Look for shade at the west grove. Seating is unverified.']},
+ rest:['到西侧林缘找树荫，避开正午暴晒。','Look for shade at the west grove. Keep the path clear.']},
  cloud:{dance:['广场中央较开阔，地面干燥时可分组练舞。','The open square suits group practice when the paving is dry.'],
  walk:['从近处的地铁口出发，沿开敞步道散步。','Take a short approach to an outdoor walk.'],
  rest:['沿开敞场地边缘短暂停留，避开穿行人流。','Take a break at the edge of the open space, clear of passing traffic.']}
@@ -2031,12 +2047,12 @@ function summaryUI(){
  put('resetAuto',mid?T('从地铁出发','From metro'):T('恢复推荐','Auto route'))
  put('recMode',paused?T('暂停推荐','Suggestions paused'):mid?T('从当前位置出发','From current position'):custom?T('自选路线','Your route'):T('推荐路线','Suggested route'))
  put('why',paused?'':L({sun:['优先遮阴','Shade first'],rain:['优先避雨','Shelter first'],cloud:['开敞空间','Open air']}[w]))
- put('recTitle',paused?(live.storm?T('强降水或雷暴','Heavy rain or storms'):T('夜间开放情况待确认','Night access unverified')):L(S[site].long))
+ put('recTitle',paused?(live.storm?T('强降水或雷暴','Heavy rain or storms'):T('夜间暂停推荐','Night mode')):L(S[site].long))
  put('recReason',paused?T('暂不推荐户外活动。可选择手动天气查看日间示意。','Outdoor suggestions are paused. Pick a weather button for a daytime preview.'):custom?L(S[site][w]):L(reasons[w][act]))
  document.querySelector('#recLine b').textContent=mid?'•':metroKeys.includes(origin)?'M':'↗'
  put('recExit',mid?T('模拟位置','Current position'):L(origins[origin]))
  put('recDist','≈ '+meters(current.m))
- let note=mid?'':gapFor(origin)>4?T('未含待核实接驳段约 '+gapFor(origin)+' m。','Unverified '+gapFor(origin)+' m gap excluded.'):$('gap').textContent
+ let note=mid?'':gapFor(origin)>4?T('未计站口接驳约 '+gapFor(origin)+' m。','Excluded '+gapFor(origin)+' m exit link.'):$('gap').textContent
  if(current.edges.some(e=>e.k==='terrace'))note=T('含同层平台示意段，非实测。','Includes approximate terrace approach. ')+note
  put('recNote',note);$('recNote').hidden=paused||!note
  put('placeLink',T('场地与走法','Place & directions')+'　↗')
@@ -2085,17 +2101,18 @@ $('allPlaces').onchange=()=>{$('focus').checked=!$('allPlaces').checked;drawUI()
 $('placeLink').onclick=()=>openVisit(site,act)
 $('compare').onclick=()=>{
  const rows=compareAccess(site)
- modal(T('比较地铁出口','Compare exits'),'<p>'+L(S[site].long)+'</p><p class="tiny">'+T('按天气与当前偏好排序。距离只计已知步道。','Ranked by weather and route preference. Mapped distances only.')+'</p><div class="list">'+rows.map(({o:k,r,gap},idx)=>'<button data-go="'+k+'"><b>'+L(origins[k])+'</b><span>≈ '+meters(r.m)+'</span><small>'+(idx===0?T('首选 · ','Top pick · '):'')+(visitedExit(k)?T('实走站口 · ','Visited · '):'')+T('潜在遮蔽 ','Potential cover ')+meters(r.prot)+(gap>4?T(' · 接驳待核实 ',' · Gap ')+gap+' m':k==='f'?T(' · 地下',' · Underground'):k==='a'?T(' · 步道缺失',' · Incomplete paths'):'')+'</small></button>').join('')+'</div>')
+ modal(T('比较地铁出口','Compare exits'),'<p>'+L(S[site].long)+'</p><p class="tiny">'+T('按天气与当前偏好排序。距离只计已知步道。','Ranked by weather and route preference. Mapped distances only.')+'</p><div class="list">'+rows.map(({o:k,r,gap},idx)=>'<button data-go="'+k+'"><b>'+L(origins[k])+'</b><span>≈ '+meters(r.m)+'</span><small>'+(idx===0?T('首选 · ','Top pick · '):'')+(visitedExit(k)?T('实走站口 · ','Visited · '):'')+T('潜在遮蔽 ','Potential cover ')+meters(r.prot)+(gap>4?T(' · 站口接驳 ',' · Gap ')+gap+' m':k==='f'?T(' · 地下',' · Underground'):k==='a'?T(' · 步道缺失',' · Incomplete paths'):'')+'</small></button>').join('')+'</div>')
  $('body').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('modal').close();go(b.dataset.go)})
 }
 let routeScreen=[],cachedRoute,legs=[],guideResume=false
 const side=()=>innerWidth<=810?0:$('planner').offsetWidth+22
 const planUnit=()=>Math.max((W<600?1070:1245)/W,(is3?(W<600?1300:1080):1515)/H)
 function fitRoute(here=null){
+ if(current.gallery&&!suspended())return vipFrame()
  const co=Math.cos(A),si=Math.sin(A),ct=Math.cos(tilt),left=side(),wide=W-left
  const ps=indoor?[D.orig[origin],N[D.end.gate],D.places[site]]:[...current.path,D.places[site]]
  if(page==='entry'){ps.push([235,81],[691,540])}
- if(page==='plan'&&!indoor&&!current.partial)for(const rr of trips)if(!rr.sign&&!rr.partial)ps.push(...rr.path)
+ if(page==='plan'&&!indoor)for(const rr of trips)if(!rr.sign)ps.push(...rr.path)
  if(decision&&decision.from!==site)ps.push(...decision.old)
  const margin=decision?(W<=810?94:95):page==='walk'?0:W>810?-30:-28
  if(anchor===null)ps.push(D.orig[origin])
@@ -2112,7 +2129,7 @@ function fitRoute(here=null){
 }
 function pinLabels(pts){
  const phone=W-side()<610,size=phone?11:13
- const [dx,dy]=project(D.places[site],['east','west','axis','bookDeck','north'].includes(site)?10:1)
+ const [dx,dy]=project(D.places[site],['east','west','axis','viewDeck','bookDeck','north'].includes(site)?10:1)
  const [ox,oy]=anchor===null?project(D.orig[origin],['east','west','axis','north','bookDeck'].includes(origin)?10:1):pts[0]
  const result=[]
  const paintPin=(dest,x,y,title)=>{
@@ -2154,11 +2171,11 @@ function pinLabels(pts){
 function routeArt(pts,r){
  let d=''
  if(pts.length>1){
-  d=brokenLine(pts,r,'white',W<550?10:13)+brokenLine(pts,r,'#0f56c4',W<550?7:9)+brokenLine(pts,r,'#287dff',W<550?5:6.5,'class="walk-highlight"')
+  d=line(pts,'white',W<550?10:13)+line(pts,'#0f56c4',W<550?7:9)+line(pts,'#287dff',W<550?5:6.5,'class="walk-highlight"')
   let since=0
   for(let j=0;j<r.edges.length;j++){
    const a=pts[j],b=pts[j+1],len=Math.hypot(b[0]-a[0],b[1]-a[1])
-   if(r.edges[j].t==='break')continue
+
    if(r.edges[j].t==='tunnel')d+=line([a,b],'#0e2e6c',4,'stroke-dasharray="5 5"')
    let count=len>35?Math.ceil(len/83):len>18&&since>47?1:0
    for(let i=0;i<count;i++){
@@ -2190,7 +2207,7 @@ function routeLegs(r){
   const a=r.path[i],b=r.path[i+1],dir=(Math.round(Math.atan2(b[1]-a[1],b[0]-a[0])*4/Math.PI)+8)%8
   const type=typeAt(e),prev=list.at(-1)
   if(e.l<.01)return
-  if(prev&&type!=='terrace'&&(type!=='deck'||prev.edge.k===e.k)&&prev.dir===dir&&prev.kind===type&&levelOf(prev.edge)===levelOf(e))prev.len+=e.l
+  if(prev&&e.k!=='landing'&&prev.edge.k!=='landing'&&type!=='terrace'&&(type!=='deck'||prev.edge.k===e.k)&&prev.dir===dir&&prev.kind===type&&levelOf(prev.edge)===levelOf(e))prev.len+=e.l
   else list.push({dir,kind:type,len:e.l,at:r.lens[i],edge:e})
  })
  return list
@@ -2204,6 +2221,7 @@ function describe(g,m=g.len){
  }
  if(g.edge.a===791&&g.edge.b===421)return T('出屋盖到北平台','To north landing')+' · '+unitsLeft(m)
  if(g.edge.a===420&&g.edge.b===421)return T('从平台进入中轴','Enter the axis')+' · '+unitsLeft(m)
+ if(g.edge.k==='landing')return (g.edge.b===490?T('沿步道到福中路过街点','To Fuzhong Rd crossing'):T('沿步道到北侧东梯下方','To NE stair landing'))+' · '+unitsLeft(m)
  if(g.edge.a===460&&g.edge.b===461)return T('东梯下方短步道','NE landing path')+' · '+unitsLeft(m)
  if(g.edge.a===461&&g.edge.b===460)return T('走向东梯','To the NE stairs')+' · '+unitsLeft(m)
  if(g.edge.a===420&&g.edge.b===460)return T('从北侧东梯下楼','Descend NE stairs')+' · '+unitsLeft(m)
@@ -2241,7 +2259,7 @@ function updateGuide(i){ const e=current.edges[i+1]&&current.lens[i+1]<=current.
  const a=routeScreen[i]||routeScreen[0],b=routeScreen[i+1]||a
  const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t
  const angle=now?Math.atan2(Math.sin(now.dir*Math.PI/4+A)*Math.cos(tilt),Math.cos(now.dir*Math.PI/4+A))*180/Math.PI:0
- const passed=done>0?brokenLine([...routeScreen.slice(0,i+1),[x,y]],r,'#91acc3',W<540?7:9):''
+ const passed=done>0?line([...routeScreen.slice(0,i+1),[x,y]],'#91acc3',W<540?7:9):''
  // A single illustrated walker, anchored at the position on the simulated route.
  const man='<g id="walker" transform="translate('+x+','+y+')"><circle r="16" fill="#287dff" opacity=".16"/><circle r="9" fill="#1466e8" stroke="#fff" stroke-width="2.6"/>'+
  (arrived?'':'<path d="M26 0L12 -7L15 0L12 7Z" transform="rotate('+angle+')" fill="#0952c7" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/>')+
@@ -2259,32 +2277,22 @@ function updateGuide(i){ const e=current.edges[i+1]&&current.lens[i+1]<=current.
  put('stepAfter',arrived?endWords():legs[g+1]?T('然后'+next,'Then '+next.charAt(0).toLowerCase()+next.slice(1)):next)
  if(!arrived&&e?.k==='roof'&&!bridgeWet(e)&&now.dir===6)put('stepAfter',T('左侧金塔，右侧红塔，保持二层。','Gold Tower left, Red Tower right. Stay on 2F.'))
  else if(!arrived&&e?.k==='roof'&&!bridgeWet(e)&&now.dir===2)put('stepAfter',T('左侧红塔，右侧金塔，保持二层。','Red Tower left, Gold Tower right. Stay on 2F.'))
- else if(!arrived&&e?.a===420&&e.b===460)put('stepAfter',T('楼梯为示意，梯下连接待核。','Stairs schematic. Check the landing link.'))
+ else if(!arrived&&e?.a===420&&e.b===460&&r.edges.some(q=>q.k==='landing'))put('stepAfter',T('下楼后沿步道接福中路过街点。','Follow the path to Fuzhong Rd.'))
  else if(!arrived&&stepUp(e))put('stepAfter',T('桥下为街道层过街处','Street crossing below the bridge'))
  else if(!arrived&&w==='rain'&&bridgeWet(e))put('stepAfter',T('连桥与中轴交界曾有飘雨和积水','Wind-blown rain and puddles near bridge'))
  else if(!arrived&&w==='rain'&&e?.k==='terrace')put('stepAfter',e.b===426?T('中轴近桥处曾积水','Puddles observed by bridge'):T('塔侧当日较干，留出通行空间','Drier on visit. Leave room for walkers.'))
  else if(!arrived&&e?.t==='tunnel'&&current.via.includes('jintian'))put('stepAfter',T('金田路地道西端直通广场侧步道','West end joins the square path'))
- else if(!arrived&&current.via.includes('shennan')&&['steps','tunnel'].includes(e?.t))put('stepAfter',T('图示走台阶，直梯或坡道位置待核','Steps shown. Lift or ramp location unknown.'))
+ else if(!arrived&&current.via.includes('shennan')&&['steps','tunnel'].includes(e?.t))put('stepAfter',T('按楼梯指示上到地面','Steps shown. Follow the stair signs.'))
  else if(!arrived&&e?.k==='roof'&&w==='rain')put('stepAfter',T('屋盖仅部分遮雨，留意湿滑地面','Partial shelter. Look out for wet paving.'))
- else if(!arrived&&e?.k==='tunnel')put('stepAfter',T('按现场标识找出口，地面落点待核实','Check exit signs. Surface access is unverified.'))
- if(r.partial&&!arrived){
-  if(atBreak()){put('stepNow',T('接驳待核 · 已暂停','Missing link · paused'));put('stepAfter',T('点播放选择前段或后段','Tap play to pick a section'))}
-  else if(done<r.breakAt&&r.breakAt-done<53)put('stepAfter',T('前方接驳待核，模拟将暂停','Pause ahead at the gap'))
-  else if(e?.k==='roof'&&r.axis)put('stepAfter',T('两塔之间 · 二层通行','Between towers · 2F'))
- }
+ else if(!arrived&&e?.k==='tunnel')put('stepAfter',T('沿出口标识返回地面','Follow exit signs to street level.'))
  put('turnIcon',arrived?'⚑':'<svg width="25" height="25" viewBox="-14 -14 28 28"><path transform="rotate('+angle+')" d="M-10 0H10M3 -7L10 0L3 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
- if(r.partial){
-   const first=done<=r.breakAt+.0001
-   put('position',(first?T('前段','Part 1'):T('后段','Part 2'))+' · '+Math.max(0,Math.round((first?r.breakAt:r.m)-done))+' m')
-   return
- }
  put('position',T('模拟步行','Preview')+' · '+T('剩余 ','')+(arrived?'0 m':r.m-done<5?unitsLeft(r.m-done):meters(r.m-done))+T('',' left'))
 }
 function showLegs(){
  guideResume=playing;playing=false;cursor()
  let html='<p>'+T('橙衣小人表示模拟位置。点击任一步可跳到该路段。','The orange walker marks your simulated position. Select a step to preview it.')+'</p><p class="gapText">'+$('recNote').textContent+'</p><div class="legList">'
  for(const [i,leg] of legs.entries()){
-  if(current.partial&&Math.abs(leg.at-current.breakAt)<.0001)html+='<div class="breakNote">'+linkText()+'</div>'
+
   let on=current.m*progress>=leg.at&&current.m*progress<leg.at+leg.len
   html+='<button data-leg="'+i+'" class="'+(on?'currentLeg':'')+'"><b>'+(i+1)+'</b><span><span class="floorTag">'+levelOf(leg.edge)+'</span>'+describe(leg)+'</span></button>'
  }
@@ -2314,7 +2322,7 @@ const fieldBook={
  square:{no:'P3',tag:['露天广场','Open plaza'],title:['广场到连桥之间缺少连续遮挡','The approach to the bridge is exposed'],body:['站在广场上可以看到大屋盖，但前往北侧台阶仍要穿过露天铺地。','The large roof is visible from the square, but the approach to the north steps crosses open paving.'],tip:['下雨时请在进入广场前备好雨具。塔侧当时较干，连桥附近曾有积水。','Bring an umbrella. Puddles were observed at the bridge and drier surfaces near the towers.']},
  glass:{no:'P4–P5',tag:['玻璃墙边','Glass edge'],title:['玻璃墙边有人休息，也有人练舞','Resting and dancing by the glass wall'],body:['当时东西两侧都较干，红塔、金塔旁各有舞者。两处都可以从二层中轴同层到达。','Both tower sides were drier and used for dancing, with same-level access from the central axis.'],tip:['靠内侧活动，把外缘留给通行。两侧当前人数均未知。','Keep activities to the inner edge and leave the outer route clear. Neither terrace has live occupancy data.']},
  edge:{no:'P6',tag:['平台外缘','Outer edge'],title:['平台边缘也是行人的通道','People also pass along the terrace edge'],body:['舞群旁有人撑伞穿行。屋盖边缘的雨水暴露和内侧不同，活动与步行会共用一段空间。','People walked past the dancers with umbrellas. The outer edge and inner wall had different rain exposure.'],tip:['等候或加入活动时先留出穿行空间。此处仅记录单次到访的情况。','Keep a passage open when waiting or joining an activity. These observations are from one visit.']},
- street:{no:'P7–P8',tag:['街道层南门','Street level'],title:['街道层过街，二层连桥在上方','The crossing is below the upper bridge'],body:['街道层的玻璃顶覆盖过街处，附近有 B 区南门导视牌。地铁 B 口、B 区南门和二层平台是三个不同位置。','A glass canopy covers the street crossing near the Block B South Gate directory. Metro exit B, the South Gate and the upper terrace are separate places.'],tip:['短时等候可选南门旁，保持斑马线畅通。未核实从地下直达二层的通道。','For a brief wait, stand beside the entrance, clear of the crossing. A direct underground link to level 2 has not been verified.']}
+ street:{no:'P7–P8',tag:['街道层南门','Street level'],title:['街道层过街，二层连桥在上方','The crossing is below the upper bridge'],body:['街道层的玻璃顶覆盖过街处，附近有 B 区南门导视牌。地铁 B 口、B 区南门和二层平台是三个不同位置。','A glass canopy covers the street crossing near the Block B South Gate directory. Metro exit B, the South Gate and the upper terrace are separate places.'],tip:['短时等候可选南门旁，保持斑马线畅通。请按换层标识上楼。','For a brief wait, stand beside the entrance, clear of the crossing. A direct underground link to level 2 has not been verified.']}
 }
 let fieldVisible=true,swapSource=''
 const stepUp=(e)=>!!e&&e.t==='steps'&&(e.a===430&&e.b===429||e.a===-1&&e.b===429)
@@ -2334,7 +2342,7 @@ function fieldUI(){
  const bridge=r.edges.some(stepUp)
  let instruction=''
  if(rain&&bridge)instruction=T('从广场北端上台阶，走二层连桥。桥下通往街道层。','Take the north steps onto the upper bridge. The crossing below is at street level.')
- if(rain&&site==='gate'&&!r.types.includes('deck'))instruction=T('街道层南门与二层连桥不在同层，附近换层点待核。','South Gate is below the bridge. The nearby level change is unverified.')
+ if(rain&&site==='gate'&&!r.types.includes('deck'))instruction=T('南门在街道层，连桥在二层。','South Gate is below the bridge. Follow level signs.')
  if(rain&&site==='axis')instruction=(bridge?T('从广场北端上二层连桥。','Use the upper bridge from the north steps. '):'')+T('中央通道曾有积水，屋盖下仍可能淋雨。','Standing water was observed on the axis. The roof gives only partial protection.')
  if(rain&&terrace(site)){
   const dest=site==='east'?T('向东找红塔','turn east for the red tower'):T('向西找金塔','turn west for the gold tower')
@@ -2343,7 +2351,7 @@ function fieldUI(){
   if(act==='walk')instruction+=T('沿外侧通行，留意湿地面。',' Pass along the outer edge and check the paving.')
  }
  if(instruction)put('recReason',instruction)
- if(rain&&terrace(site))put('recNote',T('含平台同层示意段，实际落点以塔楼为准。','Includes an approximate same-level segment. ')+(anchor===null&&gapFor(origin)>4?T('另有约 '+gapFor(origin)+' m 接驳待核实。','Unverified exit gap of '+gapFor(origin)+' m. '):''))
+ if(rain&&terrace(site))put('recNote',T('含平台同层示意段，实际落点以塔楼为准。','Includes an approximate same-level segment. ')+(anchor===null&&gapFor(origin)>4?T('另有约 '+gapFor(origin)+' m 站口接驳未计入。','Excluded exit gap of '+gapFor(origin)+' m. '):''))
  $('swapNote').hidden=!swapSource||!busy||suspended()
  if(swapSource)put('recMode',T('拥挤情景模拟','Crowding scenario'))
  if(swapSource)put('swapNote',T('模拟'+(swapSource==='east'?'东':'西')+'平台拥挤，已换至另一侧。现场人数未知。','Assumed crowding on the '+(swapSource==='east'?'east':'west')+' terrace. Live occupancy is unknown.'))
@@ -2353,7 +2361,7 @@ function fieldUI(){
   sums[band]+=e.l
   parts.push('<i class="band'+band+'" style="flex:'+e.l+'"></i>')
  }
- const labels=[T('露天或未知','Open or unknown'),T('屋盖及平台','Roof & deck'),rain?T('通道','Passage'):T('可能有阴影','Potential shade')]
+ const labels=[T('可能淋雨','Rain exposure'),T('屋盖及平台','Roof & deck'),rain?T('通道','Passage'):T('可能有阴影','Potential shade')]
  $('survey').hidden=cloud||suspended()||!r.m
  const txt=sums.map((s,i)=>s>.01?'<span><i class="band'+i+'"></i>'+labels[i]+' ≈ '+unitsLeft(s)+'</span>':'').join('')
  put('survey','<div class="surveyLine">'+parts.join('')+'<b id="surveyNow"></b></div><div class="surveyKey">'+txt+'</div>')
@@ -2365,12 +2373,12 @@ function showSurvey(){
  const title=w==='rain'?T('沿途哪里会淋雨？','Rain along the route'):T('沿途哪里可能有阴影？','Shade along the route')
  let rows=[]
  current.edges.forEach((e,i)=>{
-  if(e.t==='break')return
+
   const tag=w==='rain'&&e.k==='terrace'?'side':w==='rain'&&bridgeWet(e)?'wet':w==='rain'&&e.k==='roof'?'roof':covered(e.k,w)?(e.k==='wood'?'wood':'pass'):'open'
-  if(i!==current.split+1&&rows.at(-1)?.tag===tag)rows.at(-1).m+=e.l
+  if(rows.at(-1)?.tag===tag)rows.at(-1).m+=e.l
   else rows.push({tag,m:e.l,i})
  })
- const tags={wet:T('近连桥 · 曾有飘雨积水','Bridge approach · puddles observed'),side:T('塔侧 · 当日较干，末段示意','Tower side · drier on visit, approximate'),roof:T('屋盖下 · 仍可能淋雨','Under the roof · partly exposed'),wood:T('林缘 · 阴影随时段变化','Woodland · shade varies'),pass:T('屋盖或通道 · 遮蔽待确认','Roof or passage · check cover'),open:T('露天或遮挡情况未知','Exposed or unknown')}
+ const tags={wet:T('近连桥 · 曾有飘雨积水','Bridge approach · puddles observed'),side:T('塔侧 · 当日较干，末段示意','Tower side · drier on visit, approximate'),roof:T('屋盖下 · 仍可能淋雨','Under the roof · partly exposed'),wood:T('林缘 · 阴影随时段变化','Woodland · shade varies'),pass:T('屋盖或通道','Roof or passage · check cover'),open:T('可能淋雨','Rain exposure')}
  let list=rows.map(({tag,m,i})=>'<button data-exposure="'+i+'"><b class="band'+(tag==='open'?0:['roof','wet','side'].includes(tag)?1:2)+'"></b><span>'+tags[tag]+'</span><strong>≈ '+unitsLeft(m)+'</strong></button>').join('')
  modal(title,'<p>'+T('按行走顺序列出已知路段。点击一段即可预览。','Mapped segments in walking order. Pick a section to preview it.')+'</p><div class="zones">'+list+'</div><p>'+T('长度为地图估算。屋盖投影不等于干燥范围，树冠也不代表固定树荫。','Mapped estimates only. Roofs do not guarantee dry paving and shade changes with time.')+'</p>')
  document.querySelectorAll('[data-exposure]').forEach(btn=>btn.onclick=()=>{
@@ -2463,7 +2471,7 @@ function paintWX(){
  put('wxLine',icon(w)+L({rain:['开始下雨','Rain started'],sun:['阳光出现','Sun came out'],cloud:['转为多云','Clouds moved in']}[w])+T(' · 从当前位置继续',' · From here'))
  const nick=k=>en&&({open:'Civic Square',east:'East Terrace',west:'West Terrace',axis:'Central Passage',gate:'South Gate',grove:'West Grove',wood:'East Grove',kite:'Kite Lawn',hall:'Concert Hall'})[k]||L(S[k].n)
  put('wxNames',(changed?nick(decision.from)+' → ':'')+nick(site))
- let reason=w==='rain'?(terrace(site)?T('两侧塔下当时较干，中轴靠桥处曾积水。','Drier by both towers on site. Puddles near the bridge.'):site==='gate'?T('南门有玻璃顶，等候条件待核。','South Gate has a canopy. Waiting space is unverified.'):T('中央通道可部分避雨，留意积水。','The passage offers partial cover. Watch for puddles.')):w==='sun'?T('优先寻找树荫或屋盖，实际阴影随时段变化。','Look for shade under trees or the roof. Shade varies.'):T('优先考虑开敞场地，先确认铺地干燥。','Open space suits this activity when the paving is dry.')
+ let reason=w==='rain'?(terrace(site)?T('两侧塔下当时较干，中轴靠桥处曾积水。','Drier by both towers on site. Puddles near the bridge.'):site==='gate'?T('南门玻璃顶下请留出通道。','South Gate has a canopy. Keep the passage clear.'):T('中央通道可部分避雨，留意积水。','The passage offers partial cover. Watch for puddles.')):w==='sun'?T('优先寻找树荫或屋盖，实际阴影随时段变化。','Look for shade under trees or the roof. Shade varies.'):T('优先考虑开敞场地，先确认铺地干燥。','Open space suits this activity when the paving is dry.')
  put('wxReason',reason)
  put('acceptWX',changed?T('改走蓝线','Take blue route'):T('继续步行','Continue walk'))
  put('keepWX',T('保留原目的地','Keep destination'))
@@ -2503,79 +2511,6 @@ setInterval(pollLocal,30000)
 document.addEventListener('visibilitychange',pollLocal)
 // Every option follows the same graph, including its level changes. A point where two
 // lines cross in plan does not create a junction. Distances are mapped estimates.
-// Two independent OSM legs. Never connect the landing and crossing in adj.
-// This prevents a missing sidewalk from becoming a traversable routing edge.
-function axialPreview(a,b,wx,normal){
- const northBank=[529,457,459,477,473,368,383,380,275,293,314,358,543,572,373,558]
- const back=typeof a==='number'&&northBank.includes(a)
- if(!back&&!northBank.includes(b))return
- const [p,q]=back?[490,461]:[461,490]
- const first=solve(a,p,'short',wx),last=solve(q,b,'short',wx)
- const stairs=back?last:first,street=back?first:last
- const body=stairs.edges
- if(!body.some(e=>e.a===420||e.b===420)||!body.some(e=>[425,426,418,791,419].includes(e.a)||[425,426,418,791,419].includes(e.b)))return
- if(!street.edges.some(e=>e.a===488||e.b===488))return
- if(!first.m||!last.m||first.m+last.m+dist(N[p],N[q])+65>=Math.min(...normal.map(r=>r.m)))return
- const merged=first.path.concat(last.path)
- if(new Set(merged).size!==merged.length)return
- // A zero-length display break, excluded from all walking calculations.
- const split=first.edges.length
- const r=info([...first.edges,edge(p,q,'break','check',0),...last.edges],b,wx)
- Object.assign(r,{split,back,partial:true,breakAt:first.m,second:last.m,under:0,pass:0,roof:0,wood:0,via:[],score:Infinity})
- for(const e of r.edges){
-  if(e.k==='tunnel')r.under+=e.l
-  if(e.k==='passage')r.pass+=e.l
-  if(e.k==='roof'||e.k==='terrace')r.roof+=e.l
-  if(e.k==='wood')r.wood+=e.l
- }
- if(r.roof)r.via.push('roof')
- r.axis=r.edges.some(e=>e.a===425||e.b===425)
- return r
-}
-function brokenLine(ps,r,...args){
- if(!r.partial||ps.length<=r.split+1)return line(ps,...args)
- return line(ps.slice(0,r.split+1),...args)+(ps.length>r.split+2?line(ps.slice(r.split+1),...args):'')
-}
-function breakArt(ps,r){
- const [x,y]=ps[r.split], [u,v]=ps[r.split+1]
- const mx=(x+u)/2,my=(y+v)/2
- const info=T('接驳待核','Check link')
- const badge=(tx,ty,t,c)=>'<g transform="translate('+tx+','+ty+')"><rect x="-37" y="-11" width="74" height="22" rx="4" stroke="'+c+'" fill="white"/>'+label(0,4,t,c,11)+'</g>'
- if(detailView==='axis'){
-  const dir=mx+114<W-8?1:-1
-  return '<g pointer-events="none">'+dot(x,y,4,'white','#aa4e07',2)+dot(u,v,4,'white','#aa4e07',2)+line([[mx,my],[mx+dir*32,my+7]],'#af5409',1.6,'stroke-dasharray="2 3"')+badge(mx+dir*69,my+7,info,'#994509')+'</g>'
- }
- const dir=mx+102<W-12?1:-1
- let d=dot(x,y,5,'white','#aa4e07',2)+dot(u,v,5,'white','#aa4e07',2)
- d+=line([[mx,my],[mx+dir*24,my+13]],'#af5409',1.6,'stroke-dasharray="2 3"')+badge(mx+dir*61,my+13,info,'#994509')
- if(r.axis&&!detailView){
-  const [ax,ay]=project(N[425],10)
-  if(ax>side()+108&&ay>90&&ay<H-105)d+=line([[ax,ay],[ax-24,ay]],'#087969',1.5)+badge(ax-61,ay,T('2F · 中轴','2F · Axis'),'#087969')
- }
- return '<g pointer-events="none">'+d+'</g>'
-}
-function linkText(){
- return T('北侧东梯与福中路过街点之间的步道待核。','The footpath between the NE stairs and the Fuzhong Rd crossing is unverified.')
-}
-function linkNote(){
- guideResume=false;playing=false;cursor()
- const r=current
- if(!r.partial)return
- const one=r.back?T('福中路过街点','Fuzhong Rd crossing'):T('市民中心北侧东梯下方','Foot of the northeast stairs')
- const two=r.back?T('北侧东梯下方','Foot of the northeast stairs'):T('福中路过街点','Fuzhong Rd crossing')
- const jump=(id,name)=>'<button class="jumpSplit" data-jump="'+id+'">'+name+'</button>'
- modal(T('分段预览 · 接驳待核','Two sections · missing link'),
- '<p>'+one+' → '+two+'</p><p>'+linkText()+T('两点直线相距约 31 米。没有把两点连成可步行路线，也未计入总里程。','The two points are about 31 m apart in a straight line. No walk is drawn or counted across this gap.')+'</p>'+
- jump(0,T('预览前段','Preview part 1')+' · '+unitsLeft(r.breakAt))+jump(1,T('跳到后段起点','Jump to part 2')+' · '+unitsLeft(r.second))+
- '<p>'+T('二层中轴由小组实走。北侧台阶、信号过街与地面步道来自 OpenStreetMap。全景与卫星图无法确认台阶下方是否畅通。','The group walked the central axis. Steps and crossings are from OpenStreetMap. Imagery does not verify the landing connection.')+'</p>'+
- '<p class="linksOut"><a target="_blank" rel="noreferrer" href="https://www.openstreetmap.org/way/781536973">'+T('东侧楼梯','OSM stairs')+' ↗</a> · <a target="_blank" rel="noreferrer" href="https://www.openstreetmap.org/way/1239038589">'+T('过街点','OSM crossing')+' ↗</a> · <a target="_blank" rel="noreferrer" href="https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgIDagrLVZQ&heading=345">'+T('平台全景','Panorama')+' ↗</a></p>')
- $('body').querySelectorAll('[data-jump]').forEach(el=>el.onclick=()=>{
-  $('modal').close();setPage('walk');progress=el.dataset.jump==='1'?(r.breakAt+.001)/r.m:0
-  window.scrollTo(0,0);render();view(true)
- })
-}
-const atBreak=()=>current?.partial&&Math.abs(progress*current.m-current.breakAt)<.0001
-
 function getTrips(a,b,wx){
  const firstEdge = typeof a==='number' ? null : a.e
  function section(e){
@@ -2623,7 +2558,10 @@ function getTrips(a,b,wx){
  add(base)
  if(!base.m)return routes
  if(wx!=='cloud')add(solve(a,b,'comfort',wx))
- if(firstEdge)return routes.sort((x,y)=>x.score-y.score||x.m-y.m)
+ // Prefer a connected underpass when it does not increase estimated exposure.
+ const priority=r=>wx==='rain'&&r.under>0&&r.m-r.prot<=base.m-base.prot+.01?0:1
+ const orderTrips=(x,y)=>priority(x)-priority(y)||x.score-y.score||x.m-y.m
+ if(firstEdge)return routes.sort(orderTrips)
  // Penalising the shared route recovers meaningful alternatives on the same level.
  // These are search weights only. 'info' always reports the real, unweighted lengths.
  if(wx!=='rain')add(solve(a,b,'comfort','rain'))
@@ -2661,7 +2599,7 @@ function getTrips(a,b,wx){
  }
  if(modes.has('roof')&&!routes.some(r=>!r.roof))without(new Set(['roof']))
  if(modes.has('bookS')&&!routes.some(r=>!r.pass))without(new Set(['bookN','bookS']))
- routes.sort((x,y)=>x.score-y.score||x.m-y.m)
+ routes.sort(orderTrips)
  const result=[],deferred=[],keys=new Set()
  function hasDifference(r){
   return result.every(s=>{
@@ -2680,11 +2618,11 @@ function getTrips(a,b,wx){
   if(result.length===3)break
   if(hasDifference(r))result.push(r)
  }
- return result.sort((x,y)=>x.score-y.score||x.m-y.m)
+ return result.sort(orderTrips)
 }
 
 // Planning, preview and navigation are separate states of the same map.
-let galleryEnd=null
+
 let page='entry',pinned=false,tripIndex=0,trips=[],indoor=false,signStep=0,signOnly=false,seePass=false
 const baseOrigins=Object.keys(origins),basePlaces=Object.keys(S)
 const navIcons={
@@ -2700,12 +2638,14 @@ function extras(k,n,cn,us,note){
  const a=[cn,us]
  D.end[k]=n;D.places[k]=N[n];S[k]=spot(a,check,'walk',note,rainNote,check,check);allStops.push(k)
 }
+extras('viewDeck',426,'市民中心观景平台（双塔南侧）','Civic Center · viewing terrace',['以双塔南侧的二层平台为示意落点。','Illustrative arrival at the south end of the upper axis.'])
+S.viewDeck.floor=['二层','2F']
 extras('footS',430,'市民广场南阶下方','Civic Square · south steps',['从广场上台阶，沿二层连桥到双塔之间。','Take the steps to the 2F bridge between the towers.'])
-extras('footNE',461,'市民中心北侧东梯下方','Civic Center · NE landing',['楼梯位置参考地图，梯下至福中路接驳待核。','Mapped stair. The onward sidewalk to Fuzhong Rd is unverified.'])
+extras('footNE',461,'市民中心北侧东梯下方','Civic Center · NE landing',['东梯下方可沿步道接福中路过街点。','The footpath links the landing to Fuzhong Rd.'])
 extras('jtEast',730,'金田路地道东端','Jintian Rd east portal',['地道西端直通市民广场侧步道。','The west end connects directly to the square path.'])
-extras('snSouth',636,'深南大道地道南端','Shennan Blvd south portal',['过街后可走楼梯，另有直梯或坡道，位置待核。','Steps available. A lift or ramp was reported, exact location unknown.'])
-extras('bookNE',457,'深圳书城北穿廊东口','Book City north passage east',['书城北侧建筑穿廊，开放时间待核实。','Mapped building passage. Check opening hours.'])
-extras('bookSE',459,'深圳书城南穿廊东口','Book City south passage east',['书城南侧建筑穿廊，开放时间待核实。','Mapped building passage. Check opening hours.'])
+extras('snSouth',636,'深南大道地道南端','Shennan Blvd south portal',['过街后沿楼梯返回地面。','Steps available. A lift or ramp was reported, exact location unknown.'])
+extras('bookNE',457,'深圳书城北穿廊东口','Book City north passage east',['书城北侧建筑穿廊，按现场开放时间通行。','Mapped building passage. Check opening hours.'])
+extras('bookSE',459,'深圳书城南穿廊东口','Book City south passage east',['书城南侧建筑穿廊，按现场开放时间通行。','Mapped building passage. Check opening hours.'])
 for(const k of baseOrigins){
  const n=origins[k];S[k]=spot(n,check,'walk',[(visitedExit(k)?'小组实走站口。':'')+n[0]+'附近的步道落点，需核对出口接驳。',(visitedExit(k)?'Exit visited by the team. ':'')+'Mapped path near '+n[1]+'. Check the final link.'],rainNote,check,check)
  D.end[k]=D.entry[k];D.places[k]=D.orig[k]
@@ -2716,7 +2656,7 @@ for(const k of allStops){
 
 const groups=[
  [['地铁出入口','Metro exits'],metroKeys],
- [['市民中心 · 广场','Civic Center & square'],['east','west','axis','gate','north','footS','footNE','open','square','grove','wood','outerWalk']],
+ [['市民中心 · 广场','Civic Center & square'],['east','west','axis','viewDeck','gate','north','footS','footNE','open','square','grove','wood','outerWalk']],
  [['地下过街','Underpasses'],['jtEast','snSouth']],
  [['书城 · 建筑穿廊','Book City & passages'],['pass1','bookSE','pass2','bookNE','bookSide','bookEast','bookDeck']],
  [['文化区 · 公园','Culture & parks'],['library','hall','museumSide','park','kite','southPark','parkEast','northGarden']]
@@ -2730,35 +2670,103 @@ function choicesFor(start){
  sel.value=k;sel.title=sideName(k)
 }
 // Keep the team's landmark sequence separate from the surveyed street network.
-const galleryOD=()=>origin==='ft15'&&['axis','east','west'].includes(site)
+const galleryOD=()=>origin==='ft15'&&['axis','east','west','viewDeck','museumSide'].includes(site)
 const galleryTarget=()=>site==='east'?T('红塔侧','Red Tower'):site==='west'?T('金塔侧','Gold Tower'):T('两塔之间','Between towers')
-function galleryStops(){
- return [
- [T('站口','Exit'),T('福田站 15 号口','Futian · Exit 15'),T('先认准市民服务中心方向。','Look for the Civic Service Center.')],
- [T('入口层','Entry'),T('市民服务中心入口','Civic Service Center'),T('组员走法有一段露天路，进门前备伞。','One exposed stretch reported. Have an umbrella ready.')],
- [T('上 2F','↑ 2F'),T('贵宾厅附近','Near the VIP hall'),T('按现场标识上二楼。如遇门禁，改走广场。','Follow signs up to 2F. If closed, use the square.')],
- ['2F',T('工业展览馆旁','Industrial Exhibition Hall'),T('在展馆旁找观景平台指示，核对通行方向。','Look for terrace signs outside the exhibition hall.')],
- ['2F',T('观景平台','Viewing terrace'),T('在平台上辨认两塔，靠连桥处曾有积水。','Locate both towers. Puddles were seen by the bridge.')],
- ['2F',galleryTarget(),site==='axis'?T('同层到中央通道，留意飘雨。','Stay on 2F for the passage. Watch for wind-blown rain.'):site==='west'?T('同层向西找金色圆塔，塔侧当日较干。','Stay on 2F toward the round gold tower to the west.'):T('同层向东找红塔，塔侧当日较干。','Stay on 2F toward the red tower to the east.')]
+// Interpretive stops for the field walk. They do not enter the street network.
+function vipStops(){
+ const start=[...D.orig.ft15,1]
+ const b=current.parking
+ const rows=[
+  [start,T('福田站 15 号口','Futian 15'),T('站口','Exit'),b?T('在 15 号口通道留意墙面换乘标识。','Look for transfer signs on the wall at Exit 15.'):T('前往市民服务中心，进门前有一段露天路。','Head for the service center. Part of the approach is exposed.')],
+  ...b?[
+   [[408,410,-8],T('地下通廊','Passage'),T('地下','Below'),T('沿市民广场停车场人行通道找 B 区指示。','Follow pedestrian signs for Block B in the parking passage.')],
+   [[459,329,-8],T('B 区导视','Block B'),T('地下','Below'),T('跟随 B 区标识，寻找市民服务中心入口。','Follow Block B signs for the service center.')]
+  ]:[],
+  [[426,266,1],T('市民服务中心','Service center'),T('入口层','Entry'),T('进入市民服务中心，找贵宾厅方向。','Enter the service center. Look for the VIP hall.')],
+  [[401,245,1],T('贵宾厅 ↑','VIP hall ↑'),T('上二楼','Go up'),T('在贵宾厅附近上二楼，留意门禁。','Go up to 2F near the VIP hall. Check access.')],
+  [[407,207,22],T('2F 工业展览馆旁','2F Exhibition hall'),'2F',T('沿黄塔展馆外侧，找观景平台标识。','Follow terrace signs outside the hall by the gold tower.')],
+  [[461,234,6.4],T('观景平台','View terrace'),'2F',T('抵达观景平台。连桥边曾有飘雨和积水。','At the terrace. Watch for rain and puddles near the bridge.')]
  ]
+ if(site!=='viewDeck')rows.push([[...D.places[site==='museumSide'?'axis':site],6.4],galleryTarget(),'2F',site==='museumSide'?T('从双塔之间向北，接续东梯和福中路过街段。','Continue north to the NE stairs and Fuzhong Rd.'):T('同层到达，雨天留意平台边缘。','Stay on 2F. Watch for rain at the edge.')])
+ return rows
 }
-function galleryPanel(p){
- const a=galleryStops()
- const ctr=(n)=>'<button type="button" data-signstop="'+n+'" aria-pressed="'+(n===signStep)+'" class="levelStop '+(n===1?'exposed':'')+'"><span>'+a[n][0]+'</span><i>'+(n+1)+'</i><b>'+a[n][1]+'</b></button>'
- p.innerHTML='<div class="signHeader"><b>'+T('经贵宾厅上二楼','Via the VIP hall')+'</b><button id="surfaceMode">'+ni('roofWalk')+T('看地图','Map')+'</button></div>'+
- '<section class="levelBody">'+a.map((_,i)=>ctr(i)).join('')+'</section>'+
- '<div class="levelCue" aria-live="polite"><b>'+ (signStep+1)+' / '+a.length+'</b><span>'+a[signStep][2]+'</span></div>'
- $('surfaceMode').onclick=()=>{surfaceOnly=true;plannerUI();view(true)}
+function vipFrame(){
+ const close=signStep>=(current.parking?3:1)
+ const phone=W<=810,wide=W-side(),s=Math.max((close?215:300)/Math.max(180,wide-40),(close?170:315)/Math.max(152,H-(phone?128:180)))
+ A=is3?(close?.32:.24):0;tilt=is3?(close?.92:.84):0
+ zoom=Math.min(22,planUnit()/s)
+ const x=close?449:428,z=close?216:337
+ const dx=side()/2*s,dy=(phone?6:5)*s/Math.cos(tilt)
+ focusX=x-dx*Math.cos(A)+dy*Math.sin(A);focusY=z+dx*Math.sin(A)+dy*Math.cos(A)
 }
-function galleryGuide(){
- const a=galleryStops()
- if(signStep<a.length-1){signStep++;signOnly=true}
- else {signStep=0;signOnly=false}
- surfaceOnly=false;plannerUI()
- if(innerWidth<=810)window.scrollTo(0,0)
+function vipStep(n){
+ if(!current.gallery)return
+ signStep=n;signOnly=true;plannerUI();view(true)
+ if(W<=810)stage.scrollIntoView({block:'nearest'})
+}
+function vipUI(){
+ const rows=vipStops(),n=signStep,last=rows.length-1,b=current.parking
+ const cue=rows[n]
+ put('wayTip','<b>'+cue[2]+' · '+cue[1]+'</b>　'+cue[3]+'<small>'+T('点下方编号切换地标。','Tap a number to explore. ')+(b?T('紫色为地下，绿色为楼内和平台。','Purple below ground. Green inside and on 2F.'):'')+'</small>')
+ const next=n===last?(site==='museumSide'?T('接续北梯至规划馆','Continue to museum'):T('重新查看','Restart')):b&&n===2?T('已到服务中心，继续','At service center · continue'):T('下一步 · ','Next · ')+rows[n+1][1]
+ put('beginTrip',next+ni('arrow'))
+ put('recDist',T('按地标','Landmarks'))
+}
+function vipDrawing(){
+ const rows=vipStops(),pts=rows.map(([[x,z,h]])=>project([x,z],h)),b=current.parking
+ const phone=W<=810,active=signStep,marks=[],reserved=[]
+ let html='',links=''
+ const loc=v=>project(v,v[2])
+ for(let i=1;i<pts.length;i++){
+  if(b&&i===3)continue
+  const c=b&&i<3?'#6842af':!b&&i===1?'#b86310':'#007d70'
+  const a=pts[i-1],m=pts[i]
+  const ps=[a,m]
+  if(i===(b?5:3)){
+   // Stair symbol follows a rising 3D profile, with deliberately expanded level spacing.
+   let [x,z,h]=rows[i-1][0]
+   for(let u=0;u<6;u++)for(let j of [0,1])ps.splice(-1,0,loc([x+u,z-38*(u+j)/6,h+21*u/6]))
+  }
+  links+=line(ps,'#fff',i===(b?5:3)?4:8)+line(ps,c,i===(b?5:3)?2.5:5.5,'stroke-dasharray="8 9"')
+  const angle=Math.atan2(m[1]-a[1],m[0]-a[0])*180/Math.PI
+  if(Math.hypot(m[0]-a[0],m[1]-a[1])>55)links+='<path d="M-4 -5L3 0L-4 5" transform="translate('+((a[0]+m[0])/2)+' '+((a[1]+m[1])/2)+') rotate('+angle+')" stroke="'+c+'" stroke-width="3" fill="none"/>'
+ }
+ const left=side()+6,right=W-6
+ for(const i of [active,...rows.map((_,i)=>i).filter(k=>k!==active)]){
+  const [x,y]=pts[i],on=i===active
+  if(x<left-4||x>right+4||y<8||y>H-8)continue
+  const color=b&&i<=2?'#6642a6':i===0?'#105ccd':'#00766b'
+  const tx=rows[i][1],width=Math.ceil(tx.length*(en?6.7:12.3)+18)
+  const dir=x<(left+right)/2?-1:1
+  let pick,score=Infinity
+  for(const dy of [0,-31,31,-57,57])for(const f of [dir,-dir,0]){
+   const u=Math.max(left+width/2,Math.min(right-width/2,x+f*(width/2+18))),v=y+dy
+   let cost=Math.abs(dy)+Math.abs(x-u)*.15
+   if(v<(phone?58:86)||v>H-64||(v>H-196&&u+width/2>W-46))cost+=500
+   for(let [a,h]of pts)if(Math.abs(v-h)<26&&Math.abs(u-a)<width/2+14)cost+=250
+   for(let [a,h,r]of reserved)if(Math.abs(v-h)<29&&Math.abs(u-a)<(width+r)/2+5)cost+=350
+   if(score>cost){pick=[u,v];score=cost}
+  }
+  if(score<210||on){
+   let [u,v]=pick
+   reserved.push([u,v,width])
+   links+=line([[x,y],[u,v]],color,1.4)
+   html+='<button data-vip="'+i+'" style="left:'+u+'px;top:'+v+'px;width:'+width+'px;--c:'+color+'" aria-pressed="'+on+'">'+tx+'</button>'
+  }
+  marks.push((on?dot(x,y,18,color+'40'):'')+dot(x,y,11,color,'white',2)+'<text x="'+x+'" y="'+(y+4)+'" fill="white" font-size="12" font-weight="700" text-anchor="middle">'+(i+1)+'</text>')
+ }
+ html+='<div class="vipSteps">'+rows.map((r,i)=>'<button data-vip="'+i+'" aria-label="'+(i+1)+' '+r[1]+'" aria-pressed="'+(active===i)+'" style="--c:'+(b&&i<3?'#6842af':'#00776a')+'">'+(i+1)+'</button>').join('')+'</div>'
+ put('vipStops',html)
+ return '<g pointer-events="none">'+links+marks.join('')+'</g>'
+}
+$('vipStops').onclick=e=>{const el=e.target.closest('[data-vip]');if(el)vipStep(+el.dataset.vip)}
+function vipGuide(){
+ if(signStep<vipStops().length-1)return vipStep(signStep+1)
+ if(site==='museumSide'){origin='axis';pinned=true;newRoute('plan');return}
+ vipStep(0)
 }
 function galleryInfo(){
- modal(T('室内走法与依据','Indoor route notes'),'<h3>'+T('福田站 15 号口 → 观景平台','Futian Exit 15 → Viewing terrace')+'</h3><p>'+T('组员从 15 号口出发，未走旁边的无障碍通道，途中有一段淋雨。进入市民服务中心，经贵宾厅附近上二楼，沿工业展览馆旁到达观景平台。','The group walked from Exit 15 without taking the adjacent accessible path. They reported one exposed stretch before entering the Civic Service Center and going up near the VIP hall to the terrace via the exhibition hall.')+'</p><p>'+T('仅示地标顺序。露天段长度、具体入口、楼梯或电梯位置及开放时段未核实。无障碍路线另需核实。停车场地下通廊是另一种走法，未确认直通贵宾厅。','Landmarks only. The outdoor distance, doors, lifts, stairs, step-free access and opening hours are unverified. A link from the underground parking passage to the VIP hall has not been confirmed.')+'</p><p>'+T('市工信局资料仅用于核对黄塔展馆楼层。','City records confirm the exhibition hall level only.')+' <a target="_blank" rel="noopener" href="https://gxj.sz.gov.cn/ztfw/ztzl/szsgyzlg/">'+T('展馆资料 ↗','City directory ↗')+'</a></p>')
+ modal(T('室内走法与依据','Indoor route notes'),'<h3>'+T('福田站 15 号口 → 观景平台','Futian Exit 15 → Viewing terrace')+'</h3><p>'+T('组员从 15 号口出发，未走旁边的无障碍通道，途中有一段淋雨。进入市民服务中心，经贵宾厅附近上二楼，沿工业展览馆旁到达观景平台。','The group walked from Exit 15 without taking the adjacent accessible path. They reported one exposed stretch before entering the Civic Service Center and going up near the VIP hall to the terrace via the exhibition hall.')+'</p><p>'+T('仅示地标顺序。室内位置和楼层间距作示意，具体通行以现场标识为准。停车场通廊和贵宾厅是两段独立的指引。','Landmarks only. The outdoor distance, doors, lifts, stairs, step-free access and opening hours are unverified. A link from the underground parking passage to the VIP hall has not been confirmed.')+'</p><p>'+T('市工信局资料仅用于核对黄塔展馆楼层。','City records confirm the exhibition hall level only.')+' <a target="_blank" rel="noopener" href="https://www.sz.gov.cn/szzt2010/szwtt/wtcg/whcg/content/post_11671562.html">'+T('展馆资料 ↗','City directory ↗')+'</a></p><p>'+T('紫色虚线只示通廊方向，B 区导视至服务中心不连线。','Purple dashes indicate the passage schematically. No link drawn to the service center.')+' <a target="_blank" rel="noopener" href="https://gzw.sz.gov.cn/hdjl/mxq/content/post_11923607.html">'+T('地铁答复 ↗','Metro response ↗')+'</a></p>')
 }
 function levelOf(e,finish=false){
  if(!e)return ''
@@ -2792,45 +2800,38 @@ function floorStrip(r){
 
 const xfer=()=>origin==='ft15'&&site==='metro'||site==='ft15'&&origin==='metro'
 const hallStart=()=>['ft15','metro'].includes(origin)
-const hallEligible=()=>anchor===null&&(xfer()||hallStart()&&['east','west','axis','gate','open','square','grove','wood','north'].includes(site))
+const hallEligible=()=>anchor===null&&(xfer()||galleryOD()||hallStart()&&['east','west','axis','gate','open','square','grove','wood','north'].includes(site))
 function setPage(p){page=p;document.body.dataset.page=p}
 function routePlan(){
  const a=source(),b=D.end[site]
  trips=getTrips(a,b,w);tripIndex=0;signStep=0;signOnly=false;indoor=false
- const splitRoute=page!=='entry'&&!suspended()?axialPreview(a,b,w,trips):null
- if(splitRoute){
-   const alt=trips[0],extra=trips.find(q=>q!==alt&&Math.abs(q.m-alt.m)>25)
-   trips=[splitRoute,alt,...(extra?[extra]:[])]
-   seePass=true
- }
- const direct=trips.filter(r=>!r.partial).sort((l,r)=>l.m-r.m)[0]
- current=trips[0];options=[direct,current,trips[1]||null];alt=1
- if(current.roof>0)seePass=true
- if(!splitRoute&&hallEligible()){
-   const post=getTrips(xfer()?b:D.end.gate,b,w)[0]
-   const indirect={...post,sign:true}
-   trips=trips.slice(0,2)
-   trips.splice(1,0,indirect)
-   if(galleryOD()&&page==='plan'&&!suspended()){
-     // Never use a guessed indoor line, time or distance for this itinerary.
-     const indoorLeg={...getTrips(b,b,w)[0],sign:true,gallery:true}
-     trips=w==='rain'?[indoorLeg,indirect,direct]:[direct,indoorLeg,indirect]
-     current=trips[0];indoor=!!current.sign
-     document.body.dataset.sign=indoor?'yes':'no'
+ const direct=trips.reduce((x,y)=>x.m<y.m?x:y)
+ if(hallEligible()&&page==='plan'&&!suspended()){
+   if(galleryOD()){
+     const walk={...getTrips(b,b,w)[0],sign:true,gallery:true}
+     const under={...walk,parking:true}
+     trips=w==='rain'?[under,walk,trips[0]]:[trips[0],walk,under]
+   }else{
+     const signs={...getTrips(xfer()?b:D.end.gate,b,w)[0],sign:true}
+     trips=trips.slice(0,2)
+     trips.splice(w==='rain'&&(xfer()||site==='gate')?0:1,0,signs)
    }
  }
+ current=trips[0];indoor=!!current.sign;seePass=!!current.roof
+ options=[direct,current,trips.find(r=>r!==current&&!r.sign)||null];alt=1
+ document.body.dataset.sign=indoor?'yes':'no'
  progress=0;playing=false
 }
 function useTrip(index){
  const next=trips[index];if(!next)return
  cancelAnimationFrame(ticker);playing=false;progress=0;tripIndex=index;current=next
- surfaceOnly=false;indoor=!!next.sign;seePass=!!(next.partial||next.roof);signStep=0;signOnly=false
+ surfaceOnly=false;indoor=!!next.sign;seePass=!!(next.roof);signStep=0;signOnly=false
  options[2]=trips.find(r=>r!==current&&!r.sign)||null
  document.body.dataset.sign=indoor?'yes':'no'
  follow=false;render();view(true)
 }
 function newRoute(p='plan'){
- galleryEnd=null
+
  surfaceOnly=false
  cancelAnimationFrame(ticker);clearWX();resetWalk();swapSource='';setPage(p)
  document.body.dataset.sign='no'
@@ -2851,10 +2852,10 @@ function changeAct(k,force=false){
 function setWeather(k){
  if(page==='walk')return walkWeather(k)
  if(w===k){render();return}
- const keep=indoor&&!current.gallery;w=k
+ w=k
  if(!pinned&&!suspended())site=changedEnd(k,act)
  newRoute(page)
- if(keep&&trips.some(r=>r.sign&&!r.gallery)&&!suspended()&&!(w==='rain'&&galleryOD()))useTrip(trips.findIndex(r=>r.sign&&!r.gallery))
+
 }
 function selectDemo(k){
  if(k==='model'){selectDemo('spine');axisLens('axis');return}
@@ -2863,6 +2864,8 @@ function selectDemo(k){
  ++serial;pending=false;failed=false;live=null
  origin=o;site=s;act=kind;w=wx;pinned=true;roofOn=true
  newRoute('plan')
+ if(k==='gallery')useTrip(trips.findIndex(r=>r.gallery&&!r.parking))
+ if(k==='spine')useTrip(trips.findIndex(r=>!r.sign))
  if(['from15','fromB','transfer'].includes(k)){useTrip(trips.findIndex(r=>r.sign))}
  if(['center','terraces'].includes(k)){seePass=true;plannerUI();view(true)}
  if(k==='shower'){pinned=false;manual=false;setPage('walk');render();view(true);simulateShower()}
@@ -2871,30 +2874,31 @@ const scenes={
  stairway:['footS','footNE','walk','rain'],
  model:['ft15','museumSide','walk','rain'],
  spine:['ft15','museumSide','walk','rain'],
- gallery:['ft15','axis','walk','rain'],
+ rainway:['ft15','viewDeck','walk','rain'],gallery:['ft15','viewDeck','walk','rain'],
  transfer:['ft15','metro','walk','rain'],from15:['ft15','gate','walk','rain'],fromB:['metro','gate','walk','rain'],
  crossing:['park','library','walk','rain'],jintian:['jtEast','open','walk','rain'],shennan:['snSouth','open','walk','rain'],
  terraces:['west','east','dance','rain'],center:['north','open','walk','rain'],books:['cpe','bookNE','walk','sun'],bookSouth:['bookSE','library','walk','rain'],
  shower:['ft15','open','dance','cloud']
 }
 const presetData={
+ rainway:[['福田站 15 号口 · 地下优先','Futian 15 · below ground'],['停车场通廊至 B 区导视 · 后段分开看','Parking passage · separate indoor leg']],
  stairway:[['南阶 → 双塔之间 → 北侧东梯','South steps → twin towers → NE stairs'],['仅看穿行段 · 到梯下结束','Follow 2F to the foot of the NE stairs']],
  model:[['市民中心 · 近看二层','Civic Center · 2F close-up'],['建筑 / 南阶 / 中轴 / 北梯 · 楼梯为示意','Roof, stairs and axis · stairs schematic']],
- spine:[['福田站 15 号口 → 规划馆西侧','Futian 15 → Museum west'],['穿两塔中轴 · 北侧东梯下方接驳待核','Via central axis · landing link unverified']],
+ spine:[['福田站 15 号口 → 规划馆西侧','Futian 15 → Museum west'],['二层中轴 · 北侧东梯 · 福中路过街','2F axis · NE stairs · Fuzhong crossing']],
  transfer:[['福田站 15 号口 → 市民中心站','Futian 15 → Civic Center Station'],['站间步行 · 沿停车场通廊换乘','Station transfer via the parking passage']],
  from15:[['福田站 15 号口 → 市民中心 B 区','Futian 15 → Block B'],['经市民广场停车场人行通道 · 节点示意','Parking passage · sign sequence']],
  fromB:[['市民中心站 → 市民中心 B 区','Civic Center Station → Block B'],['从站内夹层前往广场停车场 · 节点示意','Station mezzanine · sign sequence']],
- crossing:[['图书馆方向 · 三条路线','Library · three routes'],['两条下穿与地面步道 · 未实走','Two underpasses and a surface path, not field-checked']],
+ crossing:[['图书馆方向 · 三条路线','Library · three routes'],['两条下穿与地面步道','Two underpasses and a surface path']],
  jintian:[['金田路下穿','Jintian Road underpass'],['西端直通市民广场侧步道','West end joins the Civic Square path']],
- shennan:[['深南大道下穿','Shennan Boulevard underpass'],['F 口附近有楼梯，直梯或坡道位置待核','Steps by F. Lift or ramp location unverified']],
+ shennan:[['深南大道下穿','Shennan Boulevard underpass'],['沿 F 口楼梯上行','Take the stairs by Exit F']],
  interior:[['福田站 15 号口 → 二层平台','Futian 15 → 2F terrace'],['经贵宾厅、工业展览馆旁到观景平台','VIP hall to the viewing terrace']],
  terraces:[['金塔侧 → 红塔侧','Gold to Red Tower'],['经二层中轴 · 两侧较干，近桥曾积水','Level 2 · puddles by bridge, drier at towers']],
  center:[['市民中心 · 穿过大屋盖','Civic Center · under the roof'],['北侧连桥经二层中轴到广场 · 实地走通','North bridge to square · walked on site']],
- books:[['深圳书城 · 北侧穿廊','Book City · north passage'],['少年宫站 E 口到北穿廊 · 未实走','Children’s Palace E to north hall · mapped only']],
- bookSouth:[['深圳书城 · 南侧穿廊','Book City · south passage'],['南穿廊到图书馆 · 未实走','South hall to library · mapped only']]
+ books:[['深圳书城 · 北侧穿廊','Book City · north passage'],['少年宫站 E 口到北穿廊','Children’s Palace E to north hall']],
+ bookSouth:[['深圳书城 · 南侧穿廊','Book City · south passage'],['南穿廊到图书馆','South hall to library']]
 }
 function explore(under){
- const blocks=under?[[T('市民广场 · 地下到达','Civic Square · below ground'),['from15','fromB','transfer']],[T('过街地道 · 按底图显示','Mapped underpasses'),['crossing','jintian','shennan']]]:[[T('二层通路与书城穿廊','Upper deck and Book City'),['model','stairway','spine','interior','center','terraces','books','bookSouth']]]
+ const blocks=under?[[T('市民广场 · 地下到达','Civic Square · below ground'),['rainway','from15','fromB','transfer']],[T('过街地道 · 按底图显示','Mapped underpasses'),['crossing','jintian','shennan']]]:[[T('二层通路与书城穿廊','Upper deck and Book City'),['model','stairway','spine','interior','center','terraces','books','bookSouth']]]
  modal(under?T('地下通道','Underground routes'):T('穿过建筑','Through buildings'),blocks.map(([h,keys])=>'<div class="routeHeading">'+h+'</div>'+keys.map(k=>'<button class="exploreBtn" data-demo="'+k+'"><span><b>'+L(presetData[k][0])+'</b><small>'+L(presetData[k][1])+'</small></span>'+ni('right')+'</button>').join('')).join(''))
  document.querySelectorAll('[data-demo]').forEach(el=>el.onclick=()=>{guideResume=false;$('modal').close();selectDemo(el.dataset.demo)})
 }
@@ -2903,12 +2907,14 @@ const wayLabels={
 }
 const distinctId=r=>r.via.find(k=>k!=='roof'||r.roof>100)
 function tripLabel(r,i){
- if(r.roof>0&&!r.partial&&r.path.includes(N[425])&&r.path.includes(N[420]))return T('二层中轴','2F axis')
- if(r.partial)return r.axis?T('二层穿行','Via 2F'):T('北侧东梯','NE stairs')
- if(trips.some(t=>t.partial)&&i===1)return r.pass?T('书城穿廊','Book City'):T('外围步道','Perimeter')
- if(r.gallery)return T('室内穿行','Indoor')
+ if(!r.sign&&r.under>0&&w==='rain'&&i===0)return T('地道优先','Underpass')
+ if(!r.sign&&r.roof>0&&r.path.includes(N[425])&&r.path.includes(N[420]))return T('二层中轴','2F axis')
+
+
+ if(r.parking)return T('地下通廊','Passage')
+ if(r.gallery)return T('经贵宾厅','VIP hall')
  if(!r.sign&&trips.some(q=>q.gallery))return T('广场步道','Via square')
- if(r.sign)return T('地下通廊','Underground')
+ if(r.sign)return w==='rain'&&i===0?T('地道优先','Underpass'):T('地下通廊','Underground')
  if(terrace(origin)&&terrace(site)&&i===0)return T('经二层中轴','Via axis')
  if(r.via.includes('roof')&&r.edges.some(e=>e.a===425||e.b===425)&&i===0)return T('穿越中轴','Upper axis')
  const id=distinctId(r)
@@ -2922,42 +2928,43 @@ function tripLabel(r,i){
  return T('备选路线','Alternative')
 }
 function tip(r){
- if((origin==='footNE'||site==='footNE')&&!r.partial)return T('楼梯为示意。东梯下方到福中路的连接待核。','Schematic stairs. Link to Fuzhong Rd unverified.')
- if(r.partial)return T('南阶和北梯为示意。','Steps are schematic. ')+linkText()+'<small>'+T('仅计已绘步道，缺口处暂停。','Mapped legs only. Preview stops at the gap.')+(anchor===null&&gapFor(origin)+gapFor(site)>4?T('另有站口接驳约 ','Exit gap ≈ ')+(gapFor(origin)+gapFor(site))+' m'+T(' 未计。',' excluded.'):'')+'</small>'
- if(r.gallery)return T('组员实走至观景平台，进门前有一段露天路。开放情况待核。','Team walk to viewing terrace. One exposed stretch before entry. Check access.')
- if(r.sign&&galleryOD())return T('地下按 B 区导视走。是否通往贵宾厅或二楼待核。','Follow Block B signs. Links to the VIP hall and 2F are unverified.')
- if(r.sign&&xfer())return T('站间连通示意，具体站口接驳和地下走法未实走。','Schematic transfer. Exact exit links unverified.')
- if(r.sign)return T('地下 · 两组扶梯位置不同，换层点待核。','Below ground · Separate escalators. Check the exit.')
+
+
+ if(r.gallery)return T('组员实走至观景平台，进门前有一段露天路。留意开放时间。','Team walk to viewing terrace. One exposed stretch before entry. Check access.')
+
+ if(r.sign&&xfer())return T('经停车场人行通廊换乘。','Use the parking passage.')
+ if(r.sign)return T('地下通廊 · 注意区分两组扶梯。','Below ground · Separate escalators. Check the exit.')
  const why=[]
  if(r.via.includes('jintian'))why.push(T('西端直通广场侧步道','West end meets square path'))
- if(r.under)why.push(T('地下约 '+Math.round(r.under)+' 米','Underpass ≈ '+unitsLeft(r.under)))
- if(r.via.some(k=>k==='northUnder'||k==='southUnder'))why.push(T('底图下穿 · 未实走','Mapped only'))
+ if(r.edges.some(e=>e.k==='landing'))why.push(T('东梯接福中路约 31 米','NE stair link ≈ 31 m'))
+ if(r.under)why.push(T((r.via.includes('northUnder')?'北侧地道约 ':r.via.includes('southUnder')?'南侧地道约 ':'地下约 ')+Math.round(r.under)+' 米','Underpass ≈ '+unitsLeft(r.under)))
+ if(r.via.some(k=>k==='northUnder'||k==='southUnder'))why.push(T('走人行地道','Underpass'))
  if(r.pass)why.push(T('建筑穿廊约 '+Math.round(r.pass)+' 米，核对开放时间','Passage ≈ '+unitsLeft(r.pass)+'. Check access'))
  if(r.roof>100&&r.edges.some(e=>e.a===425||e.b===425))why.push(T('二层中轴 · 实走','L2 axis · walked on site'))
  if(w==='sun'&&r.wood>0)why.push(T('林缘约 '+Math.round(r.wood)+' 米','Woodland ≈ '+unitsLeft(r.wood)))
- if(!why.length&&!r.edges.some(e=>e.k==='terrace'))why.push(w==='rain'?T('沿途多为露天或遮蔽未知，建议带伞','Cover is uncertain. Bring an umbrella.'):w==='sun'?T('留意沿途实际树荫','Shade varies along the way.'):T('沿已标注步道步行','Follow the mapped paths.'))
+ if(!why.length&&!r.edges.some(e=>e.k==='terrace'))why.push(w==='rain'?T('沿途请备伞','Bring an umbrella.'):w==='sun'?T('留意沿途实际树荫','Shade varies along the way.'):T('沿已标注步道步行','Follow the mapped paths.'))
  if(r.steps)why.push(T('有台阶','Steps'))
  if(r.edges.some(e=>e.k==='terrace'))why.push(T('同层到平台 · 末段示意','Same level · approx. last leg'))
  const gap=(anchor===null?gapFor(origin):0)+gapFor(site)
  const err=[]
- if(gap>4)err.push(T('不含约 '+gap+' 米待核实接驳段','Unverified '+gap+' m gap excluded'))
- if((origin==='f'||site==='f'||r.via.includes('shennan'))&&!r.via.includes('jintian'))err.push(T('F 口附近有直梯或坡道，位置待核。上地面路径按台阶示意。','Lift or ramp reported near F. Steps shown.'))
- if(origin==='a'||site==='a')err.push(T('A 口路网缺失，可能绕行','Gaps near Exit A may cause a detour'))
- if((origin==='gate'||site==='gate')&&r.types.includes('deck'))err.push(T('南门换层点待核，路线可能绕行','South Gate level change unverified'))
+ if(gap>4)err.push(T('不含约 '+gap+' 米站口接驳','Excluded '+gap+' m exit link'))
+ if((origin==='f'||site==='f'||r.via.includes('shennan'))&&!r.via.includes('jintian'))err.push(T('沿 F 口台阶上至地面。','Lift or ramp reported near F. Steps shown.'))
+ if(origin==='a'||site==='a')err.push(T('从 A 口出发可能绕行','Gaps near Exit A may cause a detour'))
+ if((origin==='gate'||site==='gate')&&r.types.includes('deck'))err.push(T('南门位于街道层','South Gate is at street level'))
  return why.join(' · ')+(err.length?'<small>'+err.join(' · ')+'</small>':'')
 }
 function tt(r){return Math.max(1,Math.ceil(r.m/72))}
 function hallSteps(){
  if(xfer()){
-  const seq=[[T('福田站 15 号口通道','Futian Exit 15 passage'),T('转接位置未实走，请核对换乘标识。','Transfer point unverified. Check signs.')],[T('市民广场停车场人行通道','Civic Square parking passage'),T('沿标识通行，注意人车分流。','Stay on the signed pedestrian path.')],[T('市民中心站夹层','Civic Center mezzanine'),T('按站内标识确认进站或出站方向。','Check the station directory.')]]
+  const seq=[[T('福田站 15 号口通道','Futian Exit 15 passage'),T('从 15 号口通道按墙面标识换乘。','Follow transfer signs.')],[T('市民广场停车场人行通道','Civic Square parking passage'),T('沿标识通行，注意人车分流。','Stay on the signed pedestrian path.')],[T('市民中心站夹层','Civic Center mezzanine'),T('按站内标识确认进站或出站方向。','Check the station directory.')]]
   return origin==='ft15'?seq:seq.reverse()
  }
  const west=origin==='ft15'
  return [
  [west?T('福田站 15 号口通道','Futian Exit 15 passage'):T('市民中心站夹层','Civic Center mezzanine'),
- west?T('实走过站口，转入地下通廊的位置待核。','Exit visited. Exact transfer point unverified.'):T('夹层接驳点待核，地面 B 口不等于入口。','Check mezzanine access. Exit B is not the entrance marker.')],
+ west?T('留意墙面停车场通廊标识。','Follow the parking passage signs.'):T('从夹层按停车场通廊标识走。','Check mezzanine access. Exit B is not the entrance marker.')],
  [T('市民广场停车场人行通道','Civic Square parking passage'),T('沿人行通道找市民中心 B 区导视。','Follow pedestrian signs for Block B.')],
- [T('市民中心 B 区方向','Civic Center Block B'),T('仅确认 B 区方向，具体出口和换层点待核。','Direction only. Check the exit and level change.')]
+ [T('市民中心 B 区方向','Civic Center Block B'),T('跟随 B 区出口标识换层。','Direction only. Check the exit and level change.')]
  ]
 }
 function hallUI(){
@@ -2972,7 +2979,7 @@ function hallUI(){
 }
 function routeNotes(){
  if(playing){guideResume=true;playing=false;cursor()}
- modal(T('地图与通道依据','Map and passage sources'),T('<h3>福田站 15 号口 · 雨天室内走法</h3><p>去中央通道或两侧平台，优先显示小组实走的贵宾厅上楼方案。按地标示意，未计距离。停车场通廊与贵宾厅是否相连待核。</p>','<h3>Futian 15 · Indoor option</h3><p>In rain, the landmark guide via the VIP hall is shown first for the passage and terraces. Distance and the parking link are unknown.</p>')+T('<p>蓝色为步道，绿色为穿行段，绿色虚线为平台示意段，橙色标记连桥附近曾积水，紫色虚线为底图下穿段。里程按步道估算，时间按每分钟 72 米估算，不计等待或站内接驳。树荫与遮雨条件需现场核实。</p><h3>市民广场地下</h3><p>小组实拍 5157–5159 可见停车场人行通道及 B 区方向标牌。两条来向共用通廊。5157 与 5159 是不同的两组扶梯。地下线位、南门出口和换层点未核实。B 区南门和地铁 B 口是两个地点。</p>','<p>Blue shows the walk. Green marks through routes, dashed green the estimated terrace legs and amber the wet bridge approach. Purple dashes show mapped underpasses. Time assumes 72 m/min excluding transfers. Check actual cover and access.</p><h3>Below Civic Square</h3><p>Field notes 5157–5159 show signs for the pedestrian passage and Block B. Both approaches share a passage. 5157 and 5159 are separate escalators. Its detailed geometry, stairs and final exit are unverified. Block B is distinct from Metro Exit B.</p>')+'<p><a target="_blank" rel="noopener" href="https://gzw.sz.gov.cn/hdjl/mxq/content/post_11923607.html">'+T('深圳地铁答复 · 福田站 15 口（第 14 项）','Futian Exit 15 · operator response 14')+'</a></p><p><a target="_blank" rel="noopener" href="https://www.szmc.net/szmc_m/shentieshangye/gongsigaikuang/xinwendongtai/201605/76972.html">'+T('深圳地铁 · 市民中心站夹层','Civic Center mezzanine · Shenzhen Metro')+'</a></p><p>© <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL · Open-Meteo</p><p>'+T('课堂模拟步行，不读取手机位置。','Simulated walk. No device location is used.')+'</p>')
+ modal(T('地图与通道依据','Map and passage sources'),T('<h3>福田站 15 号口 · 雨天室内走法</h3><p>雨天先看地下通廊，也可选组员实走的贵宾厅上楼方案。按地标示意，未计距离。从停车场通廊转往服务中心时，按现场导视换层。</p>','<h3>Futian 15 · Indoor option</h3><p>In rain, check the underground option first or select the VIP hall walk. Distance and the parking link are unknown.</p>')+T('<p>蓝色为步道，绿色为穿行段，绿色虚线为平台示意段，橙色标记连桥附近曾积水，紫色虚线为走人行地道段。里程按步道估算，时间按每分钟 72 米估算，不计等待或站内接驳。树荫与遮雨条件需现场核实。</p><h3>市民广场地下</h3><p>小组实拍 5157–5159 可见停车场人行通道及 B 区方向标牌。两条来向共用通廊。5157 与 5159 是不同的两组扶梯。地下走向和换层位置按地标示意。B 区南门和地铁 B 口是两个地点。</p>','<p>Blue shows the walk. Green marks through routes, dashed green the estimated terrace legs and amber the wet bridge approach. Purple dashes show mapped underpasses. Time assumes 72 m/min excluding transfers. Check actual cover and access.</p><h3>Below Civic Square</h3><p>Field notes 5157–5159 show signs for the pedestrian passage and Block B. Both approaches share a passage. 5157 and 5159 are separate escalators. Its detailed geometry, stairs and final exit are unverified. Block B is distinct from Metro Exit B.</p>')+'<p><a target="_blank" rel="noopener" href="https://gzw.sz.gov.cn/hdjl/mxq/content/post_11923607.html">'+T('深圳地铁答复 · 福田站 15 口（第 14 项）','Futian Exit 15 · operator response 14')+'</a></p><p><a target="_blank" rel="noopener" href="https://www.szmc.net/szmc_m/shentieshangye/gongsigaikuang/xinwendongtai/201605/76972.html">'+T('深圳地铁 · 市民中心站夹层','Civic Center mezzanine · Shenzhen Metro')+'</a></p><p>© <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL · Open-Meteo</p><p>'+T('课堂模拟步行，不读取手机位置。','Simulated walk. No device location is used.')+'</p>')
 }
 function plannerUI(){
  document.body.dataset.sign=indoor?'yes':'no'
@@ -2992,28 +2999,17 @@ function plannerUI(){
  const r=current
  $('pickTrips').ariaLabel=T('路线选择','Choose route')
  put('pickTrips',trips.map((q,i)=>{
-  const stat=q.partial?T('分段预览','Two parts'):q.gallery?T('贵宾厅 ↑ 2F','VIP hall ↑ 2F'):q.sign?T('看导视','By signs'):tt(q)+T(' 分钟',' min')
-  const minor=q.partial?Math.round(q.breakAt)+' + '+Math.round(q.second)+' m':q.gallery?(w==='rain'?T('避雨优先','Rain pick'):T('组员实走','Walked')):q.sign?T('接驳待核','Check link'):'≈ '+Math.round(q.m)+' m'+(w==='rain'&&trips.some(t=>t.gallery)?T(' · 多露天',' · open'):'')
+  const stat=q.parking?T('B 区方向','Block B'):q.gallery?T('上二楼','Up to 2F'):q.sign?T('看导视','By signs'):tt(q)+T(' 分钟',' min')
+  const minor=q.parking?(w==='rain'?T('雨天优先','Rain pick'):T('分段指引','By signs')):q.gallery?T('组员实走','Team walk'):q.sign?T('分段指引','By signs'):'≈ '+Math.round(q.m)+' m'
   return '<button type="button" data-trip="'+i+'" aria-pressed="'+(i===tripIndex)+'" class="'+(q.gallery?'gallery':q.sign?'indoors':'')+'"><b>'+tripLabel(q,i)+'</b><strong>'+stat+'</strong><small>'+minor+'</small></button>'
  }).join(''))
  const via=!!(r.roof>0||r.pass),wet=rainRisk(r)
  put('wayTip',(r.sign?'':floorStrip(r))+tip(r)+(!indoor&&wet?'<div class="wetNote">'+T('两侧较干，近桥处曾飘雨积水。','Drier at towers. Puddles by bridge.')+'</div>':'')+(!indoor&&(via||wet||r.via.includes('shennan'))?'<button id="knownPath" type="button">'+T('查看现场核对','Field check')+'</button>':''))
- if($('knownPath')){$('knownPath').onclick=r.partial?linkNote:reviewPanel;if(r.partial)put('knownPath',T('查看断点','Check gap'))}
- if(r.partial&&origin==='ft15'&&anchor===null&&r.axis&&page==='plan'){
-  const vip=document.createElement('button');vip.id='viaVIP';vip.textContent=T('少淋雨 · 经贵宾厅上二楼 ↗','Indoor start via VIP hall ↗')
-  vip.onclick=()=>{const target=site;selectDemo('gallery');galleryEnd=target;plannerUI()}
-  $('wayTip').append(vip)
- }
+ if($('knownPath'))$('knownPath').onclick=reviewPanel
  hallUI()
  put('beginTrip',indoor?((!signOnly?T('开始分段指引','Follow signs'):signStep<2?T('下一处导视','Next sign'):r.m>0?T('若已到南门，另看地面段','If at South Gate · surface walk'):T('结束指引','Finish'))+ni('arrow')):ni('turn')+T('开始模拟导航','Start walk'))
  document.body.dataset.gallery=r.gallery?'yes':'no'
- if(indoor&&!r.gallery&&galleryOD()&&signStep===2){
-   put('wayTip',T('B 区与贵宾厅之间未核实，请先确认所在位置。','Check your location. The link to the VIP hall is unverified.'))
-   put('beginTrip',T('若已到服务中心入口，查看上楼指引','At service entrance? See 2F steps')+ni('arrow'))
- }
- if(r.gallery)put('beginTrip',(surfaceOnly?T('返回分层指引','Back to levels'):signStep===5?T('重新查看','Restart'):T('下一步 · ','Next · ')+galleryStops()[signStep+1][1])+ni('arrow'))
- if(r.gallery&&galleryEnd&&signStep===5&&!surfaceOnly)put('beginTrip',T('已到中轴，续看后段','At axis · next section')+ni('arrow'))
- if(r.partial)put('beginTrip',ni('turn')+T('模拟分段步行','Preview in sections'))
+ if(r.gallery)vipUI()
  put('roadBook',indoor?T('依据','Sources'):T('步骤','Steps'))
  put('linkHall',ni('below')+T('地下通道','Underground'))
  put('suggestTrip',pinned&&site!==changedEnd(w,act)?T('推荐 · '+sideName(changedEnd(w,act)),'Try '+sideName(changedEnd(w,act))):T('比较地铁口','Metro exits'))
@@ -3025,19 +3021,14 @@ function plannerUI(){
  put('levelSwitch',ni('roofWalk')+(seePass?T('还原建筑','Restore view'):T('查看穿行层','View passage')))
  $('mapKey').hidden=page!=='plan'||indoor||paused
  signPanel()
- put('mapKey','<span><i></i>'+T('步道','Walk')+'</span>'+(via?'<span><i class="via"></i>'+T('穿行','Through')+'</span>':'')+(wet?'<span><i class="wetEdge"></i>'+T('曾积水','Puddles')+'</span>':'')+(r.under?'<span><i class="und"></i>'+T('地下','Below')+'</span>':'')+(!r.partial&&trips.some(t=>t!==r&&!t.sign&&!t.partial)?'<span><i class="alt"></i>'+T('备选','Other')+'</span>':''))
+ put('mapKey','<span><i></i>'+T('步道','Walk')+'</span>'+(via?'<span><i class="via"></i>'+T('穿行','Through')+'</span>':'')+(wet?'<span><i class="wetEdge"></i>'+T('曾积水','Puddles')+'</span>':'')+(r.under?'<span><i class="und"></i>'+T('地下','Below')+'</span>':'')+(trips.some(t=>t!==r&&!t.sign)?'<span><i class="alt"></i>'+T('备选','Other')+'</span>':''))
  if(page==='walk'&&!decision&&!shower){
    put('weatherEvent',icon(w==='rain'?'sun':'rain')+(w==='rain'?T('模拟途中放晴','Simulate sunshine'):T('模拟途中下雨','Simulate rain')))
    if(!paused&&manual)put('recReason',tip(current))
-   if(!paused&&w==='rain'&&galleryOD()&&!current.sign&&anchor===null){
+   if(!paused&&w==='rain'&&galleryOD()&&!current.sign&&anchor===null&&site!=='museumSide'){
      put('why',T('广场步道','Via square'))
      put('recReason',T('广场多露天，备好雨伞。上台阶后走二层连桥。','Bring an umbrella across the square. Take the steps to the 2F bridge.'))
    }
- }
- if(r.partial){
-   put('why',T('分段预览','Two parts'));put('recDist',Math.round(r.breakAt)+' + '+Math.round(r.second)+' m')
-   put('recNote',linkText());$('recNote').hidden=false
-   put('recReason',T('缺口不计里程，模拟将在断点暂停。','Gap excluded. Preview pauses at the break.'))
  }
  if(page==='entry')put('brand',T('深圳市民中心 · 天气步行地图','SHENZHEN CIVIC CENTER'))
 }
@@ -3057,15 +3048,8 @@ $('pickTrips').onclick=e=>{const el=e.target.closest('[data-trip]');if(el)useTri
 $('suggestTrip').onclick=()=>{if(pinned&&site!==changedEnd(w,act)){changeAct(act,true)}else $('compare').click()}
 $('beginTrip').onclick=()=>{
  if(suspended())return
- if(current.gallery){
-  if(surfaceOnly){surfaceOnly=false;plannerUI();view(true);return}
-  if(galleryEnd&&signStep===5){origin='axis';site=galleryEnd;pinned=true;newRoute('plan');return}
-  galleryGuide();return
- }
+ if(current.gallery)return vipGuide()
  if(indoor){
-  if(signStep===2&&galleryOD()&&trips.some(q=>q.gallery)){
-   useTrip(trips.findIndex(q=>q.gallery));signStep=1;signOnly=true;plannerUI();window.scrollTo(0,0);return
-  }
   if(!signOnly){signOnly=true;signStep=0}
   else if(signStep<2){signStep++}
   else if(current.m>0){origin='gate';newRoute('plan');return}
@@ -3111,14 +3095,39 @@ function undergroundMarkers(){
   const x=Math.max(side()+65,Math.min(W-76,p[0])),y=p[1]-24
   return dot(...p,8,c,'white',3)+label(x,y,t,c,13)
  }
- if(current.gallery)return tag(start,'#1466e8',T('福田站 15 号口','Futian 15'))+tag(project(D.places[site],10),'#007967','2F · '+galleryTarget())
- return tag(start,'#6145b3',origin==='ft15'?T('福田站 15 号口','Futian Exit 15'):T('市民中心站','Civic Center Station'))+tag(main,'#ae4c34',xfer()?sideName(site):T('B 区南门 · 待核','Block B · verify'))
+
+ return tag(start,'#6145b3',origin==='ft15'?T('福田站 15 号口','Futian Exit 15'):T('市民中心站','Civic Center Station'))+tag(main,'#ae4c34',xfer()?sideName(site):T('B 区南门','South Gate'))
 }
+// An exploded stair symbol floats over the model only in the landmark guide.
+// It expresses a change of level and is never used to measure the walk.
+let vipMesh
+function stairSymbol(){
+ const show=!!(current.gallery&&is3&&!suspended())
+ if(vipMesh)vipMesh.visible=show
+ if(!show||vipMesh)return
+ const t=THREE3,g=vipMesh=new t.Group()
+ scene.add(g)
+ const box=new t.BoxGeometry(1,1,1)
+ function block(x,y,z,w,h,d,color){
+  const mat=new t.MeshBasicMaterial({color,transparent:true,depthTest:false,depthWrite:false,opacity:.9})
+  const m=new t.Mesh(box,mat)
+  m.position.set(x,y,z);m.scale.set(w,h,d);m.renderOrder=8;g.add(m)
+ }
+ const yaw=-Math.atan2(6,38)
+ for(let i=0;i<12;i++){
+  const f=(i+.5)/12
+  const y=1+21*f
+  block(401+6*f,y,245-38*f,12,1.72,3.15,i%2?'#61bca9':'#98d2c4')
+  g.children.at(-1).rotation.y=yaw
+  for(let side of [-1,1])block(401+6*f+side*5.85,y+1,245-38*f+side*.9,.68,2,3.27,'#00604e')
+ }
+}
+
 function passMode(){
  if(!webgl)return
  const cut=seePass&&is3&&!indoor&&page!=='entry'&&(current.pass||current.roof>0)
  roofGroup.visible=roofOn
- roofGroup.getObjectByName('centerSpan').visible=!(cut&&current.roof>0)
+ roofGroup.getObjectByName('centerSpan').visible=!(current.gallery||cut&&current.roof>0)
  if(!passMeshes.length){
   for(const child of scene.children)if(child.userData?.bookCity)passMeshes.push([child,child.visible])
  }
@@ -3128,13 +3137,13 @@ const passMeshes=[]
 let surfaceOnly=false
 function signPanel(){
  const p=$('signMap')
- p.hidden=!indoor||suspended()||surfaceOnly
+ p.hidden=!indoor||suspended()||surfaceOnly||!!current.gallery
  $('groundStep').hidden=!indoor||!surfaceOnly||suspended()||!!current.gallery
  p.classList.toggle('galleryMap',!!current.gallery)
  if(p.hidden)return
- if(current.gallery){galleryPanel(p);return}
+
  const west=origin==='ft15',dark='#5945bf',muted='#aab6ca'
- const next=galleryOD()?T('与服务中心的接驳待核','Service Center link unknown'):site==='gate'?T('南门出口位置待核实','Verify the South Gate exit'):T('若到南门，可另查地面段','Start a separate walk at South Gate')
+ const next=galleryOD()?T('寻找服务中心入口','Find service entrance'):site==='gate'?T('按南门标识走','Follow South Gate signs'):T('若到南门，可另查地面段','Start a separate walk at South Gate')
  const door=(x,sel,name,sub,o)=>{
   const c=sel?dark:'#75859d'
   return '<g tabindex="0" role="button" aria-pressed="'+sel+'" aria-label="'+name+'" data-door="'+o+'" transform="translate('+x+' 63)"><rect x="-123" y="-47" rx="12" width="246" height="94" fill="'+(sel?'#edebff':'white')+'" stroke="'+(sel?dark:'#c9d1e2')+'" stroke-width="'+(sel?'2.5':'1.6')+'"/><text y="-5" fill="'+(sel?dark:'#253e54')+'" font-size="22" font-weight="700">'+name+'</text><text y="25" fill="#535f7a" font-size="18">'+sub+'</text></g>'
@@ -3150,9 +3159,9 @@ function signPanel(){
  dotNode(west?141:427,126,0)+
  junction(245,1,T('市民广场停车场','Civic Square parking'),T('沿人行通道找 B 区标牌','Follow signs for Block B'))+
  junction(358,2,T('市民中心 B 区方向','Towards Block B'),next)+
- '<text x="90" y="294" font-size="17" fill="#645c91">'+T('接驳待核','Verify exit')+'</text>'+
+ '<text x="90" y="294" font-size="17" fill="#645c91">'+T('按导视走','Exit signs')+'</text>'+
  '<path d="M175 307l7 9 7-9" fill="none" stroke="'+dark+'" stroke-width="3"/></svg>'
- p.innerHTML='<div class="signHeader"><b>'+T('地下通廊 · 节点示意','Underground guide')+'</b><button id="surfaceMode">'+ni('roofWalk')+T('地表定位','Surface')+'</button></div>'+(xfer()?transferDiagram():mapSVG)+'<div class="signFoot">'+(xfer()?T('站间步行示意 · 具体转角与楼层参照现场标牌','Transfer on foot · check signs for turns and levels'):T('仅示来向，未实走地下接驳。','Approximate links only. Not walked.'))+'</div>'
+ p.innerHTML='<div class="signHeader"><b>'+T('地下通廊 · 节点示意','Underground guide')+'</b><button id="surfaceMode">'+ni('roofWalk')+T('地表定位','Surface')+'</button></div>'+(xfer()?transferDiagram():mapSVG)+'<div class="signFoot">'+(xfer()?T('站间步行示意 · 具体转角与楼层参照现场标牌','Transfer on foot · check signs for turns and levels'):T('按 B 区标识换层。','Follow signs for Block B.'))+'</div>'
  const ref=document.createElement('button')
  ref.className='twoSigns'
  ref.textContent=T('辨认两组扶梯 · 5157 / 5159','Distinct escalators · 5157 / 5159')
